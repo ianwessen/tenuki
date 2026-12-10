@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.4 | Status: Review | Last updated: 2026-12-09_
+_Version: 0.5 | Status: Review | Last updated: 2026-12-09_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -30,8 +30,8 @@ Out: feature behavior (feature specs), game rules (domain and rules docs), deplo
 |---|---|---|
 | POC | Render board, place stones | specs/poc.spec.md |
 | Primitive | End-to-end game loop, barely usable | specs/primitive.spec.md |
-| MVP | Complete game for two authenticated players over the network | Co-located feature specs |
-| Feature Sets | Scoring, AI, history, chat and so on | Co-located feature specs |
+| MVP | Complete game for two authenticated players over the network; ends by resignation, or by two passes with the players agreeing the result; Japanese (territory) scoring | Co-located feature specs |
+| Feature Sets | Automated scoring, AI, history, chat and so on | Co-located feature specs |
 
 ## 5. Topology
 ```
@@ -68,9 +68,9 @@ Feature specs and plans sit next to the code they describe.
 |---|---|---|
 | Language | TypeScript | All packages |
 | Modules | ESM throughout | "type": "module", .js extensions; specifier convention open |
-| Workspaces | pnpm workspaces, Turbo | Confirm (from first draft) |
+| Workspaces | npm workspaces | Turbo added when needed |
 | Frontend | Svelte 5, static | Vite or SvelteKit static adapter: open |
-| Styling | Tailwind CSS | Confirm |
+| Styling | Tailwind CSS | |
 | Board | SVG | |
 | Backend | Node LTS, Express | |
 | API | REST | tRPC deferred |
@@ -80,12 +80,12 @@ Feature specs and plans sit next to the code they describe.
 | Validation | Open (was Zod) | |
 | Database | SQLite local, PostgreSQL assumed for production | |
 | ORM | Drizzle | |
-| Tests | Vitest, Supertest, Playwright (MVP+) | BDD tool open |
-| CI and hooks | ESLint, Prettier, Husky, lint-staged, GitHub Actions | Confirm |
+| Tests | Vitest | Supertest and Playwright added when needed; BDD tool open |
+| CI | ESLint, Prettier, GitHub Actions | Husky and lint-staged added when needed |
 
 ## 9. Spec system
 Six document types, defined in [taxonomy.spec.md](./taxonomy.spec.md).
-scripts/index-specs.js generates specs/INDEX.md (pre-commit hook and CI).
+scripts/index-specs.js generates specs/INDEX.md (run by hand until CI exists; a pre-commit hook if Husky is added).
 Status values: Draft, Review, Locked (implementation may begin), Superseded.
 
 ## 10. Frontend experiments
@@ -101,5 +101,6 @@ first with the board as `<go-board>`: state in, events out. Deferred.
 - ? Hosting and production database
 
 ## Changelog
+- 0.5: MVP game end defined; Japanese scoring chosen; npm replaces pnpm; toolchain confirmed, with some tools deferred until needed.
 - 0.4: React replaced by Svelte 5; independent frontend and backend; engine and protocol replace the
   single shared package; auth and validation reopened; Effect added for the session layer.

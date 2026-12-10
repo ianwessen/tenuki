@@ -1,8 +1,9 @@
 ---
 type: adr
 title: Split frontend and backend, with Svelte as the primary frontend
-status: proposed
+status: accepted
 date: 2026-12-07
+accepted: 2026-12-09
 deciders: Ian
 amends: architecture.spec.md v0.3 (frontend framework, repository layout, auth)
 ---

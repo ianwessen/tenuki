@@ -26,9 +26,13 @@
 - shadcn-svelte (on Bits UI) with CSS-variable design tokens in a shared package.
 - Order of UI work: UI spec, mockups, theme, components, a /dev/components gallery.
 
-## Carried over from v0.3, worth a quick confirmation
-pnpm workspaces, Turbo, Tailwind CSS, Vitest, Supertest, Playwright, ESLint, Prettier, Husky,
-lint-staged, GitHub Actions. These came from Claude's first draft and were not discussed one by one.
+## Decided 2026-12-09
+- ADR on the frontend and backend split: accepted.
+- Taxonomy: exception for the root architecture spec.
+- MVP games end by resignation, or by two passes with the players agreeing the result.
+- Scoring and reference ruleset: Japanese.
+- Tools: npm workspaces (replacing pnpm), Tailwind CSS, Vitest, ESLint, Prettier, GitHub Actions. Turbo, Husky,
+  lint-staged, Supertest and Playwright are added when needed.
 
 ## Not written yet
-Domain docs, ESM ADR, auth ADR, any plan, any feature spec.
+Other domain docs, ESM ADR, auth ADR, any plan, any feature spec.

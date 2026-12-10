@@ -1,6 +1,6 @@
 # Document Taxonomy
 
-_Version: 1.0 | Status: Locked | Last updated: 2026-03-06_
+_Version: 1.1 | Status: Locked | Last updated: 2026-12-09_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 
 ---
@@ -32,6 +32,8 @@ The goal is expressive, non-redundant documentation where the filename alone com
 - Technology or implementation choices
 - Migration or rollout notes
 - References to specific plans or how something was built
+
+**Exception:** The root architecture spec (`architecture.spec.md`) may name technologies and describe structure, because the architecture is its subject. No other spec may.
 
 **Lifespan:** Permanent and living. Updated in place. Never superseded — only revised.
 
@@ -181,7 +183,7 @@ Both flavors are the same document type. The distinction is noted in the documen
 ## Rules
 
 1. **The filename communicates the type.** You should never need to open a document to know what kind it is.
-2. **Specs never contain implementation detail.** If you find yourself writing about technology in a spec, move it to a plan or ADR.
+2. **Specs never contain implementation detail.** If you find yourself writing about technology in a spec, move it to a plan or ADR. The one exception is `architecture.spec.md`.
 3. **Plans always reference a spec.** A plan with no parent spec is an orphan and should not exist.
 4. **Domain docs cite no technology.** If a domain doc mentions a framework or database, it is wrong.
 5. **Research always concludes.** A research document without a conclusion or recommendation is incomplete.

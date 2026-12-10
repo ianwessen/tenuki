@@ -7,7 +7,7 @@ _Generated: 2026-12-10_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 4 |
+| Total documents | 5 |
 | Acceptance criteria | 15 |
 | BDD scenarios | 6 |
 | Open questions | 10 |
@@ -17,11 +17,18 @@ _Generated: 2026-12-10_
 _Living behavior contracts — always current_
 
 - **[Architecture Spec — Tenuki](/specs/architecture.spec.md)**  
-_🔵 Review · v0.4 · ⚠️ 6 open questions_
+_🔵 Review · v0.5 · ⚠️ 6 open questions_
 - **[POC Spec — Go Board Render & Stone Placement](/specs/poc.spec.md)**  
 _🟡 Draft · v0.2 · 8 criteria · 6 scenarios · ⚠️ 3 open questions_
 - **[Document Taxonomy](/specs/taxonomy.spec.md)**  
-_🟢 Locked · v1.0 · 7 criteria · ⚠️ 1 open questions_
+_🟢 Locked · v1.1 · 7 criteria · ⚠️ 1 open questions_
+
+## 📖 Domain Models
+
+_Platonic definitions — independent of the application_
+
+- **[Go](/specs/domain/go-game.domain.md)**  
+_🟡 Draft · v0.1_
 
 ## 🏛️ Architecture Decision Records
 
