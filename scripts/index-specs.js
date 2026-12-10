@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/index-specs.js
 // Scans the repo for all documentation files across the taxonomy and
-// generates /specs/INDEX.md grouped by document type.
+// generates /docs/INDEX.md grouped by document type.
 // Run via Husky pre-commit hook and CI — never edit INDEX.md manually.
 
 import { glob } from 'glob'
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
-const OUTPUT = path.join(ROOT, 'specs', 'INDEX.md')
+const OUTPUT = path.join(ROOT, 'docs', 'INDEX.md')
 
 // ---------------------------------------------------------------------------
 // Document type detection
@@ -185,7 +185,7 @@ async function main() {
   const files = (
     await Promise.all(
       patterns.map((p) =>
-        glob(p, { cwd: ROOT, ignore: ['node_modules/**', 'specs/INDEX.md'], absolute: true })
+        glob(p, { cwd: ROOT, ignore: ['node_modules/**', 'docs/INDEX.md'], absolute: true })
       )
     )
   )
@@ -239,7 +239,7 @@ async function main() {
   ]
 
   await writeFile(OUTPUT, sections.join('\n\n'), 'utf-8')
-  console.log(`✅ Spec index written → specs/INDEX.md (${totalDocs} documents)`)
+  console.log(`✅ Spec index written → docs/INDEX.md (${totalDocs} documents)`)
 }
 
 main().catch((err) => {

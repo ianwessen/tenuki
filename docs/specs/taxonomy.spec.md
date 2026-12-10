@@ -1,6 +1,6 @@
 # Document Taxonomy
 
-_Version: 1.1 | Status: Locked | Last updated: 2026-12-09_
+_Version: 1.2 | Status: Locked | Last updated: 2026-12-09_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 
 ---
@@ -87,7 +87,7 @@ The goal is expressive, non-redundant documentation where the filename alone com
 
 **Lifespan:** Permanent and living. Updated only when domain understanding deepens, not when the application changes.
 
-**Naming:** `[concept].domain.md` — lives in `/specs/domain/`
+**Naming:** `[concept].domain.md` — lives in `/docs/domain/`
 **Examples:** `go-game.domain.md`, `scoring.domain.md`, `player.domain.md`
 
 ---
@@ -137,7 +137,7 @@ Both flavors are the same document type. The distinction is noted in the documen
 
 **Lifespan:** Permanent and append-only. An ADR is never edited after it is written. If a decision is reversed, a new ADR is written that supersedes the old one. The old ADR is marked superseded but kept.
 
-**Naming:** `YYYYMMDD__adr__[decision].md` — lives in `/specs/adr/`
+**Naming:** `YYYYMMDD__adr__[decision].md` — lives in `/docs/adr/`
 **Examples:** `20260306__adr__auth-provider.md`, `20260306__adr__realtime-stack.md`
 
 ---
@@ -171,12 +171,12 @@ Both flavors are the same document type. The distinction is noted in the documen
 
 | Type | Naming Pattern | Lifespan | Location |
 |---|---|---|---|
-| `spec` | `[subject].spec.md` | Permanent, living | Co-located with feature code; phase-level in `/specs/` |
-| `plan` | `YYYYMMDD__plan__[subject].md` | Transient, historical | Co-located with feature code |
-| `domain` | `[concept].domain.md` | Permanent, living | `/specs/domain/` |
-| `research` | `YYYYMMDD__research__[subject].md` | Permanent, static | `/specs/research/` |
-| `adr` | `YYYYMMDD__adr__[decision].md` | Permanent, append-only | `/specs/adr/` |
-| `runbook` | `[procedure].runbook.md` | Permanent, living | `/specs/runbooks/` |
+| `spec` | `[subject].spec.md` | Permanent, living | Next to the component it describes; system-wide specs in `/docs/specs/` |
+| `plan` | `YYYYMMDD__plan__[subject].md` | Transient, historical | `/docs/plans/` |
+| `domain` | `[concept].domain.md` | Permanent, living | `/docs/domain/` |
+| `research` | `YYYYMMDD__research__[subject].md` | Permanent, static | `/docs/research/` |
+| `adr` | `YYYYMMDD__adr__[decision].md` | Permanent, append-only | `/docs/adr/` |
+| `runbook` | `[procedure].runbook.md` | Permanent, living | `/docs/runbooks/` |
 
 ---
 

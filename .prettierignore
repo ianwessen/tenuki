@@ -1,0 +1,7 @@
+# Documents are written by hand
+*.md
+# Kept as originally written
+scripts/
+# Generated
+dist/
+package-lock.json

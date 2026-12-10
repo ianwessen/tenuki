@@ -1,22 +1,22 @@
 # POC Spec — Go Board Render & Stone Placement
 
-_Version: 0.3 | Status: Locked | Last updated: 2026-12-09_
-_Parent: [architecture.spec.md](./architecture.spec.md)_
+_Version: 0.4 | Status: Locked | Last updated: 2026-12-09_
+_Parent: [architecture.spec.md](../../../../docs/specs/architecture.spec.md)_
 
 ## 1. Purpose
 Prove the core loop: a player sees a Go board, places a stone on an intersection, and the game
 reflects it. Not a shippable product.
 
 ## 2. Scope
-In: a 9x9 board; placing black and white stones; turn display; hover preview.
+In: a 9x9 board; placing black and white stones; passing; turn display; hover preview.
 
-Out: captures, ko, suicide, passing, scoring, other board sizes, saving games, accounts, play over a
+Out: captures, ko, suicide, ending the game, scoring, other board sizes, saving games, accounts, play over a
 network, error handling.
 
 ## 3. Domain model
-Terms are defined in [go-game.domain.md](./domain/go-game.domain.md).
+Terms are defined in [go-game.domain.md](../../../../docs/domain/go-game.domain.md).
 - The board has 81 intersections, each empty, black or white.
-- Black moves first and the players alternate.
+- Black moves first and the players alternate. A turn is a placed stone or a pass.
 - Scenarios name an intersection as (column, row), counted from 0 at the top left. The player sees no
   coordinate labels.
 - Stones are plain flat circles.
@@ -30,6 +30,8 @@ Terms are defined in [go-game.domain.md](./domain/go-game.domain.md).
 6. **Turn indicator** — the player can see whose turn it is.
 7. **Hover preview** — hovering an empty intersection shows a faint stone of the current color.
 8. **Consistency** — the board always shows exactly the stones that have been placed.
+9. **Pass** — a player can pass, which places no stone and gives the turn to the other player. Passing
+   twice in a row does not end the game.
 
 ## 5. BDD scenarios
 ```gherkin
@@ -79,7 +81,14 @@ Feature: Go Board Render
     Given a black stone is at intersection (3, 3)
     When I hover over intersection (3, 3)
     Then no faint stone should appear
+
+  Scenario: Passing gives up the turn
+    Given the application has loaded
+    And it is black's turn
+    When I pass
+    Then all intersections should be empty
+    And it should be white's turn
 ```
 
 ## 6. Success criteria
-All 7 scenarios pass. Checking them by hand is acceptable for the POC.
+All 8 scenarios pass. Checking them by hand is acceptable for the POC.

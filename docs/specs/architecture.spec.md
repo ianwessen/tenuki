@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.7 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.8 | Status: Locked | Last updated: 2026-12-09_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -28,8 +28,8 @@ Out: feature behavior (feature specs), game rules (domain and rules docs), deplo
 ## 4. Phased delivery
 | Phase | Goal | Spec location |
 |---|---|---|
-| POC | Render board, place stones | specs/poc.spec.md |
-| Primitive | End-to-end game loop, barely usable | specs/primitive.spec.md |
+| POC | Render board, place stones | apps/web/src/board/poc.spec.md |
+| Primitive | End-to-end game loop, barely usable | Next to the components it covers |
 | MVP | Complete game for two authenticated players over the network; ends by resignation, or by two passes with the players agreeing the result; Japanese (territory) scoring | Co-located feature specs |
 | Feature Sets | Automated scoring, AI, history, chat and so on | Co-located feature specs |
 
@@ -42,9 +42,10 @@ apps/web (Svelte 5, static)  -- REST + Socket.io -->  apps/server (Express)
 
 ## 6. Repository layout
 ```
-specs/                 system-level documents
+docs/
   INDEX.md             generated, never edit
-  domain/  adr/  research/  runbooks/
+  specs/               system-wide specs: architecture, taxonomy
+  adr/  domain/  plans/  research/  runbooks/
 apps/
   web/                 lobby, games, chat (Svelte)
   server/              Express + Socket.io
@@ -54,7 +55,7 @@ packages/
   protocol/            message schemas and inferred types
 scripts/index-specs.js
 ```
-Feature specs and plans sit next to the code they describe.
+Feature specs sit next to the components they describe. All other documents are in docs/.
 
 ## 7. Boundaries
 1. packages/engine has no I/O and no UI or server framework dependencies.
@@ -85,7 +86,7 @@ Feature specs and plans sit next to the code they describe.
 
 ## 9. Spec system
 Six document types, defined in [taxonomy.spec.md](./taxonomy.spec.md).
-scripts/index-specs.js generates specs/INDEX.md (run by hand until CI exists; a pre-commit hook if Husky is added).
+scripts/index-specs.js generates docs/INDEX.md (run by hand until CI exists; a pre-commit hook if Husky is added).
 Status values: Draft, Review, Locked (implementation may begin), Superseded.
 
 ## 10. Frontend experiments
@@ -99,6 +100,7 @@ first with the board as `<go-board>`: state in, events out. Deferred.
 - ? Hosting and production database
 
 ## Changelog
+- 0.8: documents moved to docs/, except specs that sit next to their components.
 - 0.7: plain Vite chosen over SvelteKit.
 - 0.6: import convention settled by ADR; minimum Node version set.
 - 0.5: MVP game end defined; Japanese scoring chosen; npm replaces pnpm; toolchain confirmed, with some tools deferred until needed.

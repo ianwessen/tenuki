@@ -2,6 +2,32 @@
   "name": "tenuki",
   "private": true,
   "type": "module",
-  "scripts": { "specs:index": "node scripts/index-specs.js" },
-  "devDependencies": { "glob": "^11.0.0" }
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @tenuki/web",
+    "build": "npm run build -w @tenuki/web",
+    "test": "vitest run",
+    "check": "npm run check --workspaces",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "specs:index": "node scripts/index-specs.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-svelte": "^3.24.1",
+    "glob": "^15.0.3",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
 }
