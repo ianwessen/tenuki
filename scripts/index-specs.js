@@ -58,10 +58,8 @@ const DOC_TYPES = {
 
 function detectType(relativePath) {
   const filename = path.basename(relativePath)
-  for (const [type, config] of Object.entries(DOC_TYPES)) {
-    if (config.match(filename)) return type
-  }
-  return 'spec' // fallback
+  const match = Object.entries(DOC_TYPES).find(([, config]) => config.match(filename))
+  return match?.[0] ?? 'spec' // fallback
 }
 
 // ---------------------------------------------------------------------------
@@ -206,10 +204,9 @@ async function main() {
   )
 
   // Group by type, preserving taxonomy order
-  const grouped = {}
-  for (const type of Object.keys(DOC_TYPES)) {
-    grouped[type] = docs.filter((d) => d.type === type)
-  }
+  const grouped = Object.fromEntries(
+    Object.keys(DOC_TYPES).map((type) => [type, docs.filter((d) => d.type === type)]),
+  )
 
   // Summary stats
   const now = new Date().toISOString().split('T')[0]

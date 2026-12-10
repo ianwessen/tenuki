@@ -20,29 +20,42 @@ export function neighbors({ col, row }: Point): Point[] {
   ].filter((p) => p.col >= 0 && p.col < BOARD_SIZE && p.row >= 0 && p.row < BOARD_SIZE)
 }
 
+export const valueAt = (board: BoardState, { col, row }: Point): Intersection | undefined =>
+  board[row]?.[col]
+
+const key = ({ col, row }: Point) => `${col},${row}`
+
+export const uniquePoints = (points: Point[]): Point[] => [
+  ...new Map(points.map((point) => [key(point), point])).values(),
+]
+
+/** A new board with `value` at each of the points. */
+export const setPoints = (board: BoardState, points: Point[], value: Intersection): BoardState => {
+  const targets = new Set(points.map(key))
+  return board.map((line, row) =>
+    line.map((current, col) => (targets.has(key({ col, row })) ? value : current)),
+  )
+}
+
 /** The connected stones of the color at `start`, and whether they have any liberty. */
 export function groupAt(board: BoardState, start: Point) {
-  const color = board[start.row]![start.col]
-  const stones = [start]
-  const seen = new Set([`${start.col},${start.row}`])
-  let hasLiberty = false
+  const color = valueAt(board, start)
 
-  // `stones` grows while it is being walked.
-  for (const stone of stones) {
-    for (const next of neighbors(stone)) {
-      const value = board[next.row]![next.col]
-      const key = `${next.col},${next.row}`
-      if (value === 'empty') {
-        hasLiberty = true
-      } else if (value === color && !seen.has(key)) {
-        seen.add(key)
-        stones.push(next)
-      }
-    }
+  const grow = (stones: Point[], frontier: Point[]): Point[] => {
+    if (frontier.length === 0) return stones
+    const known = new Set(stones.map(key))
+    const found = uniquePoints(
+      frontier
+        .flatMap(neighbors)
+        .filter((point) => valueAt(board, point) === color && !known.has(key(point))),
+    )
+    return grow([...stones, ...found], found)
   }
+
+  const stones = grow([start], [start])
+  const hasLiberty = stones.flatMap(neighbors).some((point) => valueAt(board, point) === 'empty')
   return { stones, hasLiberty }
 }
 
-export function sameBoard(a: BoardState, b: BoardState): boolean {
-  return a.every((line, row) => line.every((value, col) => value === b[row]![col]))
-}
+export const sameBoard = (a: BoardState, b: BoardState): boolean =>
+  a.every((line, row) => line.every((value, col) => value === b[row]?.[col]))

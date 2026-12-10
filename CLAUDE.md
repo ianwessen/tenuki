@@ -48,6 +48,18 @@ Raise the conflict instead of picking silently.
 - Game rules are pure code in `packages/engine`, with no I/O or framework dependencies.
 - The web app and the server never import from each other.
 
+## Style: functional and declarative
+For all JavaScript and TypeScript.
+- Prefer pure functions. Return new values; do not mutate arguments or shared data.
+- Say what a value is, not how to build it up: `map`, `filter`, `flatMap`, `some`, `every`, `find`,
+  `reduce` or recursion, not loops that fill accumulators.
+- `const` by default.
+- Keep side effects at the edges: components, I/O, scripts' entry points.
+- Return expected failures as values, such as a refused move. Do not throw for them.
+- Exceptions: reassigning Svelte `$state`, `for...of` when each `await` must follow the last, and
+  cases where the declarative version is clearly harder to read.
+- No functional utility library. Use native methods and small local helpers; ask before adding one.
+
 ## Documents
 - Specs sit next to the components they describe.
 - ADRs, decisions and every other document go in `docs/`.

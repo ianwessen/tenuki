@@ -3,6 +3,9 @@ import {
   groupAt,
   neighbors,
   sameBoard,
+  setPoints,
+  uniquePoints,
+  valueAt,
   type BoardState,
   type Color,
   type Point,
@@ -40,29 +43,30 @@ export function createGame(): GameState {
 
 const opponent = (color: Color): Color => (color === 'black' ? 'white' : 'black')
 
+const refuse = (reason: Refusal): MoveOutcome => ({ ok: false, reason })
+
+/** The stones that a stone of `mover` at `point` leaves without liberties. */
+const capturedBy = (board: BoardState, point: Point, mover: Color): Point[] =>
+  uniquePoints(
+    neighbors(point)
+      .filter((next) => valueAt(board, next) === opponent(mover))
+      .map((next) => groupAt(board, next))
+      .filter((group) => !group.hasLiberty)
+      .flatMap((group) => group.stones),
+  )
+
 export function applyMove(state: GameState, point: Point): MoveOutcome {
-  if (state.result) return { ok: false, reason: 'over' }
-  const { col, row } = point
-  if (state.board[row]?.[col] !== 'empty') return { ok: false, reason: 'occupied' }
+  if (state.result) return refuse('over')
+  if (valueAt(state.board, point) !== 'empty') return refuse('occupied')
 
   const mover = state.currentPlayer
-  const board = state.board.map((line) => [...line])
-  board[row]![col] = mover
-
+  const placed = setPoints(state.board, [point], mover)
   // Opposing stones come off first; only then are the mover's own liberties judged.
-  let captured = 0
-  for (const next of neighbors(point)) {
-    if (board[next.row]![next.col] !== opponent(mover)) continue
-    const group = groupAt(board, next)
-    if (group.hasLiberty) continue
-    for (const stone of group.stones) board[stone.row]![stone.col] = 'empty'
-    captured += group.stones.length
-  }
+  const captured = capturedBy(placed, point, mover)
+  const board = setPoints(placed, captured, 'empty')
 
-  if (!groupAt(board, point).hasLiberty) return { ok: false, reason: 'suicide' }
-  if (state.previousBoard && sameBoard(board, state.previousBoard)) {
-    return { ok: false, reason: 'ko' }
-  }
+  if (!groupAt(board, point).hasLiberty) return refuse('suicide')
+  if (state.previousBoard && sameBoard(board, state.previousBoard)) return refuse('ko')
 
   return {
     ok: true,
@@ -71,7 +75,7 @@ export function applyMove(state: GameState, point: Point): MoveOutcome {
       board,
       currentPlayer: opponent(mover),
       moveCount: state.moveCount + 1,
-      captures: { ...state.captures, [mover]: state.captures[mover] + captured },
+      captures: { ...state.captures, [mover]: state.captures[mover] + captured.length },
       passes: 0,
       previousBoard: state.board,
     },

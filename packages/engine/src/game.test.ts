@@ -66,6 +66,11 @@ describe('capture', () => {
     expect(at(game, 1, 0)).toBe('empty')
     expect(game.captures.black).toBe(2)
   })
+
+  it('counts a group once when it touches the played stone on two sides', () => {
+    const game = play('B(2,0) W(0,0) B(0,2) W(1,0) B(8,8) W(0,1) B(1,1)')
+    expect(game.captures.black).toBe(3)
+  })
 })
 
 describe('suicide', () => {
