@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.5 | Status: Review | Last updated: 2026-12-09_
+_Version: 0.6 | Status: Review | Last updated: 2026-12-09_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -67,12 +67,12 @@ Feature specs and plans sit next to the code they describe.
 | Concern | Choice | Notes |
 |---|---|---|
 | Language | TypeScript | All packages |
-| Modules | ESM throughout | "type": "module", .js extensions; specifier convention open |
+| Modules | ESM throughout | "type": "module"; relative imports use .ts extensions (see ADR) |
 | Workspaces | npm workspaces | Turbo added when needed |
 | Frontend | Svelte 5, static | Vite or SvelteKit static adapter: open |
 | Styling | Tailwind CSS | |
 | Board | SVG | |
-| Backend | Node LTS, Express | |
+| Backend | Node 24.12 or later, Express | Runs TypeScript source directly |
 | API | REST | tRPC deferred |
 | Real-time | Socket.io | Game play first; chat later |
 | Session layer | Effect, as needed | Revisit at Primitive |
@@ -96,11 +96,11 @@ first with the board as `<go-board>`: state in, events out. Deferred.
 - ? Auth across origins, and whether Auth.js stays
 - ? Svelte with Vite or SvelteKit static
 - ? Schema library for packages/protocol
-- ? Import specifier convention
 - ? BDD tooling
 - ? Hosting and production database
 
 ## Changelog
+- 0.6: import convention settled by ADR; minimum Node version set.
 - 0.5: MVP game end defined; Japanese scoring chosen; npm replaces pnpm; toolchain confirmed, with some tools deferred until needed.
 - 0.4: React replaced by Svelte 5; independent frontend and backend; engine and protocol replace the
   single shared package; auth and validation reopened; Effect added for the session layer.

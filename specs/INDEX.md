@@ -7,17 +7,17 @@ _Generated: 2026-12-10_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 5 |
+| Total documents | 6 |
 | Acceptance criteria | 15 |
 | BDD scenarios | 6 |
-| Open questions | 10 |
+| Open questions | 9 |
 
 ## 📋 Specs
 
 _Living behavior contracts — always current_
 
 - **[Architecture Spec — Tenuki](/specs/architecture.spec.md)**  
-_🔵 Review · v0.5 · ⚠️ 6 open questions_
+_🔵 Review · v0.6 · ⚠️ 5 open questions_
 - **[POC Spec — Go Board Render & Stone Placement](/specs/poc.spec.md)**  
 _🟡 Draft · v0.2 · 8 criteria · 6 scenarios · ⚠️ 3 open questions_
 - **[Document Taxonomy](/specs/taxonomy.spec.md)**  
@@ -37,3 +37,6 @@ _Permanent record of significant decisions_
 - **[ADR: Split frontend and backend, with Svelte as the primary frontend](/specs/adr/20261207__adr__split-frontend-backend-svelte.md)**  
 _2026-12-07_  
 > 1. TypeScript throughout, ESM as already decided.
+- **[ADR: ESM throughout, with .ts import extensions](/specs/adr/20261209__adr__esm-with-ts-import-extensions.md)**  
+_2026-12-09_  
+> 1. Every package is an ES module.

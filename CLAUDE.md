@@ -6,7 +6,8 @@ No application code exists yet.
 ## Read in this order
 1. `specs/taxonomy.spec.md` (v1.1, Locked): document types, naming, rules
 2. `specs/adr/20261207__adr__split-frontend-backend-svelte.md` (Accepted)
-3. `specs/architecture.spec.md` (v0.5, Review)
+   and `specs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted)
+3. `specs/architecture.spec.md` (v0.6, Review)
 4. `specs/poc.spec.md` (v0.2, Draft)
 5. `specs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
 
@@ -26,6 +27,5 @@ POC -> Primitive -> MVP -> Feature Sets. Current: pre-POC.
 
 ## Next steps, in order
 1. Review `specs/domain/go-game.domain.md` (Draft), and decide whether to lock the architecture spec.
-2. Write the ESM-throughout ADR, covering import specifiers under TypeScript.
-3. Review and lock `specs/poc.spec.md`.
-4. Write a POC plan (`YYYYMMDD__plan__[subject].md`), then scaffold and build the POC.
+2. Review and lock `specs/poc.spec.md`.
+3. Write a POC plan (`YYYYMMDD__plan__[subject].md`), then scaffold and build the POC.
