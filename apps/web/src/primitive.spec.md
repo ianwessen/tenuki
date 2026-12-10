@@ -1,7 +1,7 @@
 # Primitive Spec — A Playable Game
 
 _Version: 0.1 | Status: Locked | Last updated: 2026-12-09_
-_Parent: [architecture.spec.md](../../../docs/specs/architecture.spec.md)_
+_Parent: [architecture.spec.md](/docs/specs/architecture.spec.md)_
 _Builds on: [poc.spec.md](./board/poc.spec.md)_
 
 ## 1. Purpose
@@ -15,7 +15,7 @@ Out: counting the score, marking dead stones, undo, other board sizes, long repe
 saving games, accounts, play over a network.
 
 ## 3. Domain model
-Terms and rules are defined in [go-game.domain.md](../../../docs/domain/go-game.domain.md), which takes
+Terms and rules are defined in [go-game.domain.md](/docs/domain/go-game.domain.md), which takes
 the Japanese rules as the reference.
 - A game is either **in progress** or **over**. It is over after two passes in a row, or a resignation.
 - Each player has a count of the stones they have captured.

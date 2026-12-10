@@ -62,6 +62,7 @@ For all JavaScript and TypeScript.
 
 ## Documents
 - Specs sit next to the components they describe.
+- Link to a file in another folder from the repo root (`/docs/...`), not with `../`.
 - ADRs, decisions and every other document go in `docs/`.
 - ADRs are append-only once Accepted.
 - `docs/INDEX.md` is generated. Never edit it by hand.

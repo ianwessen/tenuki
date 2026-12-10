@@ -1,7 +1,7 @@
 # POC Spec — Go Board Render & Stone Placement
 
 _Version: 0.5 | Status: Locked | Last updated: 2026-12-09_
-_Parent: [architecture.spec.md](../../../../docs/specs/architecture.spec.md)_
+_Parent: [architecture.spec.md](/docs/specs/architecture.spec.md)_
 
 ## 1. Purpose
 Prove the core loop: a player sees a Go board, places a stone on an intersection, and the game
@@ -14,7 +14,7 @@ Out: captures, ko, suicide, ending the game, scoring, other board sizes, saving 
 network, error handling.
 
 ## 3. Domain model
-Terms are defined in [go-game.domain.md](../../../../docs/domain/go-game.domain.md).
+Terms are defined in [go-game.domain.md](/docs/domain/go-game.domain.md).
 - The board has 81 intersections, each empty, black or white.
 - Black moves first and the players alternate. A turn is a placed stone or a pass.
 - Scenarios name an intersection as (column, row), counted from 0 at the top left. The player sees no

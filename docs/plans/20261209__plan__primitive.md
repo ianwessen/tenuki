@@ -1,7 +1,7 @@
 # Primitive Plan — A Playable Game
 
 _Status: Locked | Date: 2026-12-09_
-Spec: [primitive.spec.md](../../apps/web/src/primitive.spec.md) (v0.1, Locked)
+Spec: [primitive.spec.md](/apps/web/src/primitive.spec.md) (v0.1, Locked)
 
 Slice: all nine acceptance criteria. No server or protocol package.
 
