@@ -1,34 +1,35 @@
 # POC Spec — Go Board Render & Stone Placement
 
-_Version: 0.2 | Status: Draft | Last updated: 2026-12-09_
+_Version: 0.3 | Status: Locked | Last updated: 2026-12-09_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 
 ## 1. Purpose
-Prove the core loop: a browser renders a Go board, a user places a stone on an intersection, and
-state reflects it. Not a shippable product.
+Prove the core loop: a player sees a Go board, places a stone on an intersection, and the game
+reflects it. Not a shippable product.
 
 ## 2. Scope
-In: 9x9 board; placing black or white stones; state; turn display; hover preview.
-Out: rules (captures, ko, suicide), persistence, auth, other sizes, any backend, error handling, scoring.
+In: a 9x9 board; placing black and white stones; turn display; hover preview.
+
+Out: captures, ko, suicide, passing, scoring, other board sizes, saving games, accounts, play over a
+network, error handling.
 
 ## 3. Domain model
-Intersections are addressed (col, row), zero-indexed from top-left. Black moves first; players
-alternate; no passing.
-```typescript
-type Intersection = 'empty' | 'black' | 'white'
-type BoardState = Intersection[][] // [row][col], 9x9
-type GameState = { board: BoardState; currentPlayer: 'black' | 'white'; moveCount: number }
-```
+Terms are defined in [go-game.domain.md](./domain/go-game.domain.md).
+- The board has 81 intersections, each empty, black or white.
+- Black moves first and the players alternate.
+- Scenarios name an intersection as (column, row), counted from 0 at the top left. The player sees no
+  coordinate labels.
+- Stones are plain flat circles.
 
 ## 4. Acceptance criteria
-1. **Board renders** — a 9x9 grid of intersections is visible on load.
-2. **Intersections are identifiable** — each is visually distinct and hoverable.
+1. **Board renders** — an empty 9x9 board is visible on load.
+2. **Intersections are identifiable** — each is visually distinct and can be hovered.
 3. **Valid placement** — clicking an empty intersection places the current player's stone.
 4. **Occupied** — clicking an occupied intersection does nothing.
-5. **Turn alternates** — after a placement the other player is current.
-6. **Turn indicator** — the UI shows whose turn it is.
-7. **Hover feedback** — hovering an empty intersection shows a ghost stone.
-8. **Consistency** — the visual board always matches game state.
+5. **Turn alternates** — after a placement it is the other player's turn.
+6. **Turn indicator** — the player can see whose turn it is.
+7. **Hover preview** — hovering an empty intersection shows a faint stone of the current color.
+8. **Consistency** — the board always shows exactly the stones that have been placed.
 
 ## 5. BDD scenarios
 ```gherkin
@@ -44,13 +45,15 @@ Feature: Go Board Render
     And it is black's turn
     When I click on intersection (3, 3)
     Then a black stone should appear at intersection (3, 3)
+    And no other intersection should have a stone
     And it should be white's turn
 
   Scenario: Stone placement on occupied intersection
     Given a black stone is at intersection (3, 3)
+    And it is white's turn
     When I click on intersection (3, 3)
     Then the board should be unchanged
-    And it should still be the same player's turn
+    And it should still be white's turn
 
   Scenario: Turn alternates correctly
     Given the application has loaded
@@ -64,27 +67,19 @@ Feature: Go Board Render
     When black places a stone
     Then the turn indicator should show "White's turn"
 
-  Scenario: Hover shows ghost stone
+  Scenario: Hover shows a preview stone
     Given the application has loaded
     And it is black's turn
     When I hover over empty intersection (5, 5)
-    Then a semi-transparent black stone should appear at (5, 5)
+    Then a faint black stone should appear at (5, 5)
     When I move my cursor away
-    Then the ghost stone should disappear
+    Then the faint stone should disappear
+
+  Scenario: No preview over an occupied intersection
+    Given a black stone is at intersection (3, 3)
+    When I hover over intersection (3, 3)
+    Then no faint stone should appear
 ```
 
-## 6. Spike goals
-| Question | How |
-|---|---|
-| Does SVG work well for the board? | Build it and note tradeoffs |
-| Is local Svelte state enough, with rules kept in plain TypeScript? | Try it |
-| Does (col, row) map cleanly to game logic? | Try it |
-| What is the engine package boundary? | Extract GameState and applyMove as pure code |
-
-## 7. Success criteria
-All 6 scenarios pass (manual is fine), spike answers are appended here.
-
-## 8. Open questions
-- ? Coordinate order, and whether the UI shows letter-number notation
-- ? Stone appearance: flat circles or more realistic
-- ? Component breakdown: one Board, or Board with Intersection children
+## 6. Success criteria
+All 7 scenarios pass. Checking them by hand is acceptable for the POC.

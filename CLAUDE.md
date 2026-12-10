@@ -7,8 +7,8 @@ No application code exists yet.
 1. `specs/taxonomy.spec.md` (v1.1, Locked): document types, naming, rules
 2. `specs/adr/20261207__adr__split-frontend-backend-svelte.md` (Accepted)
    and `specs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted)
-3. `specs/architecture.spec.md` (v0.6, Review)
-4. `specs/poc.spec.md` (v0.2, Draft)
+3. `specs/architecture.spec.md` (v0.7, Locked)
+4. `specs/poc.spec.md` (v0.3, Locked)
 5. `specs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
 
 If documents disagree: an Accepted ADR beats the architecture spec, which beats older chat-era wording.
@@ -26,6 +26,5 @@ Raise the conflict instead of picking silently.
 POC -> Primitive -> MVP -> Feature Sets. Current: pre-POC.
 
 ## Next steps, in order
-1. Review `specs/domain/go-game.domain.md` (Draft), and decide whether to lock the architecture spec.
-2. Review and lock `specs/poc.spec.md`.
-3. Write a POC plan (`YYYYMMDD__plan__[subject].md`), then scaffold and build the POC.
+1. Review the POC plan, `specs/20261209__plan__poc.md`. No code until it is approved.
+2. Scaffold and build the POC as the plan describes.

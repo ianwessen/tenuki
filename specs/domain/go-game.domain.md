@@ -1,6 +1,6 @@
 # Go
 
-_Version: 0.1 | Status: Draft | Last updated: 2026-12-09_
+_Version: 0.1 | Status: Locked | Last updated: 2026-12-09_
 
 Go (Japanese *igo*, Chinese *weiqi*, Korean *baduk*) is a two-player board game in which each player
 tries to secure more of the board than the other.

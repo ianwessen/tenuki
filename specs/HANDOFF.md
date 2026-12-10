@@ -13,11 +13,10 @@
 ## Open questions
 1. Auth across frontend and API origins, and whether Auth.js stays. Leaning: cookie sessions, with
    frontends and API on subdomains of one domain.
-2. Plain Svelte with Vite, or SvelteKit with the static adapter.
-3. Schema library for packages/protocol. v0.3 listed Zod; reopened in December (Effect Schema is a candidate).
-4. Foldkit / Effect UI as a frontend experiment.
-5. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
-6. Hosting and production database.
+2. Schema library for packages/protocol. v0.3 listed Zod; reopened in December (Effect Schema is a candidate).
+3. Foldkit / Effect UI as a frontend experiment.
+4. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
+5. Hosting and production database.
 
 ## Proposed by Claude, not approved
 - Domain errors returned by the engine as values, not thrown.
@@ -30,9 +29,11 @@
 - Taxonomy: exception for the root architecture spec.
 - MVP games end by resignation, or by two passes with the players agreeing the result.
 - Scoring and reference ruleset: Japanese.
+- Locked: POC spec, architecture spec, Go domain doc.
+- Frontend: plain Svelte with Vite, not SvelteKit.
 - Imports use `.ts` extensions (ESM ADR, accepted).
 - Tools: npm workspaces (replacing pnpm), Tailwind CSS, Vitest, ESLint, Prettier, GitHub Actions. Turbo, Husky,
   lint-staged, Supertest and Playwright are added when needed.
 
 ## Not written yet
-Other domain docs, auth ADR, any plan, any feature spec.
+Other domain docs, auth ADR, any feature spec.
