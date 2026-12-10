@@ -1,6 +1,6 @@
 # Document Taxonomy
 
-_Version: 1.0 | Status: Locked | Last updated: 2025-03-06_
+_Version: 1.0 | Status: Locked | Last updated: 2026-03-06_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 
 ---

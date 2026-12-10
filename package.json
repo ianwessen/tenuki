@@ -1,0 +1,7 @@
+{
+  "name": "tenuki",
+  "private": true,
+  "type": "module",
+  "scripts": { "specs:index": "node scripts/index-specs.js" },
+  "devDependencies": { "glob": "^11.0.0" }
+}
