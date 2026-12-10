@@ -33,7 +33,7 @@
 - Frontend: plain Svelte with Vite, not SvelteKit.
 - Imports use `.ts` extensions (ESM ADR, accepted).
 - Tools: npm workspaces (replacing pnpm), Tailwind CSS, Vitest, ESLint, Prettier, GitHub Actions. Turbo, Husky,
-  lint-staged, Supertest and Playwright are added when needed.
+  lint-staged and Supertest are added when needed. Playwright was added at the Primitive phase.
 
 ## Not written yet
 Other domain docs, auth ADR, any feature spec.

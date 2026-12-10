@@ -10,7 +10,7 @@ _Generated: 2026-12-10_
 | Total documents | 9 |
 | Acceptance criteria | 25 |
 | BDD scenarios | 19 |
-| Open questions | 6 |
+| Open questions | 5 |
 
 ## 📋 Specs
 
@@ -21,7 +21,7 @@ _🟢 Locked · v0.5 · 9 criteria · 8 scenarios_
 - **[Primitive Spec — A Playable Game](/apps/web/src/primitive.spec.md)**  
 _🟢 Locked · v0.1 · 9 criteria · 11 scenarios_
 - **[Architecture Spec — Tenuki](/docs/specs/architecture.spec.md)**  
-_🟢 Locked · v0.8 · ⚠️ 4 open questions_
+_🟢 Locked · v0.9 · ⚠️ 4 open questions_
 - **[Document Taxonomy](/docs/specs/taxonomy.spec.md)**  
 _🟢 Locked · v1.2 · 7 criteria · ⚠️ 1 open questions_
 

@@ -1,36 +1,99 @@
-export const BOARD_SIZE = 9
+import {
+  emptyBoard,
+  groupAt,
+  neighbors,
+  sameBoard,
+  type BoardState,
+  type Color,
+  type Point,
+} from './board.ts'
 
-export type Color = 'black' | 'white'
-export type Intersection = 'empty' | Color
-export type BoardState = Intersection[][] // [row][col]
-export type Point = { col: number; row: number }
-export type GameState = { board: BoardState; currentPlayer: Color; moveCount: number }
+export { BOARD_SIZE } from './board.ts'
+export type { BoardState, Color, Intersection, Point } from './board.ts'
+
+export type Result = { by: 'passes' } | { by: 'resignation'; winner: Color }
+
+export type GameState = {
+  board: BoardState
+  currentPlayer: Color
+  moveCount: number
+  captures: Record<Color, number> // stones captured by each color
+  passes: number // passes in a row
+  previousBoard: BoardState | null // position before the last turn, for ko
+  result: Result | null // null while in progress
+}
+
+export type Refusal = 'occupied' | 'suicide' | 'ko' | 'over'
+export type MoveOutcome = { ok: true; state: GameState } | { ok: false; reason: Refusal }
 
 export function createGame(): GameState {
-  const board = Array.from({ length: BOARD_SIZE }, () =>
-    Array.from({ length: BOARD_SIZE }, (): Intersection => 'empty'),
-  )
-  return { board, currentPlayer: 'black', moveCount: 0 }
-}
-
-/** Returns the next state, or the state it was given if the point is not empty. */
-export function applyMove(state: GameState, { col, row }: Point): GameState {
-  if (state.board[row]?.[col] !== 'empty') return state
-
-  const board = state.board.map((line) => [...line])
-  board[row]![col] = state.currentPlayer
-  return endTurn(state, board)
-}
-
-/** Gives the turn to the other player without placing a stone. */
-export function passTurn(state: GameState): GameState {
-  return endTurn(state, state.board)
-}
-
-function endTurn(state: GameState, board: BoardState): GameState {
   return {
-    board,
-    currentPlayer: state.currentPlayer === 'black' ? 'white' : 'black',
-    moveCount: state.moveCount + 1,
+    board: emptyBoard(),
+    currentPlayer: 'black',
+    moveCount: 0,
+    captures: { black: 0, white: 0 },
+    passes: 0,
+    previousBoard: null,
+    result: null,
   }
+}
+
+const opponent = (color: Color): Color => (color === 'black' ? 'white' : 'black')
+
+export function applyMove(state: GameState, point: Point): MoveOutcome {
+  if (state.result) return { ok: false, reason: 'over' }
+  const { col, row } = point
+  if (state.board[row]?.[col] !== 'empty') return { ok: false, reason: 'occupied' }
+
+  const mover = state.currentPlayer
+  const board = state.board.map((line) => [...line])
+  board[row]![col] = mover
+
+  // Opposing stones come off first; only then are the mover's own liberties judged.
+  let captured = 0
+  for (const next of neighbors(point)) {
+    if (board[next.row]![next.col] !== opponent(mover)) continue
+    const group = groupAt(board, next)
+    if (group.hasLiberty) continue
+    for (const stone of group.stones) board[stone.row]![stone.col] = 'empty'
+    captured += group.stones.length
+  }
+
+  if (!groupAt(board, point).hasLiberty) return { ok: false, reason: 'suicide' }
+  if (state.previousBoard && sameBoard(board, state.previousBoard)) {
+    return { ok: false, reason: 'ko' }
+  }
+
+  return {
+    ok: true,
+    state: {
+      ...state,
+      board,
+      currentPlayer: opponent(mover),
+      moveCount: state.moveCount + 1,
+      captures: { ...state.captures, [mover]: state.captures[mover] + captured },
+      passes: 0,
+      previousBoard: state.board,
+    },
+  }
+}
+
+/** Gives the turn to the other player. A second pass in a row ends the game. */
+export function passTurn(state: GameState): GameState {
+  if (state.result) return state
+  const passes = state.passes + 1
+  return {
+    ...state,
+    currentPlayer: opponent(state.currentPlayer),
+    moveCount: state.moveCount + 1,
+    passes,
+    previousBoard: state.board,
+    result: passes >= 2 ? { by: 'passes' } : null,
+  }
+}
+
+/** The player whose turn it is resigns. */
+export function resign(state: GameState): GameState {
+  if (state.result) return state
+  return { ...state, result: { by: 'resignation', winner: opponent(state.currentPlayer) } }
 }

@@ -1,6 +1,6 @@
 # Primitive Plan — A Playable Game
 
-_Status: Review | Date: 2026-12-09_
+_Status: Locked | Date: 2026-12-09_
 Spec: [primitive.spec.md](../../apps/web/src/primitive.spec.md) (v0.1, Locked)
 
 Slice: all nine acceptance criteria. No server or protocol package.
@@ -58,12 +58,13 @@ resign(state: GameState): GameState
 4. Update the web app: capture counts and messages, then game over, resign and new game.
 5. Run the Primitive and POC scenarios in a browser and record the outcome below.
 
-## Risks
-- The interface has no automated tests. Together the two specs now have 19 scenarios, so checking
-  them gets slower with each phase.
-
-## Open questions
-- ? Add Playwright now to automate the scenarios, or keep checking them without it
+## Testing
+Playwright was added on approval. `apps/web/e2e/` has one test for each of the 19 scenarios in the
+POC and Primitive specs, run against a production build, locally and in CI.
 
 ## Outcome notes
-Recorded after the build.
+Built 2026-12-09. 14 engine tests and 19 browser scenarios pass.
+
+- The engine split into `board.ts` and `game.ts` as planned.
+- The finished board is marked `aria-disabled`. Playwright waits on that, so the one test that clicks
+  a finished board forces the click.

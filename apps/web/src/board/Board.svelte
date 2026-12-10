@@ -1,7 +1,11 @@
 <script lang="ts">
   import { BOARD_SIZE, type GameState, type Point } from '@tenuki/engine'
 
-  let { game, onplay }: { game: GameState; onplay: (point: Point) => void } = $props()
+  let {
+    game,
+    disabled = false,
+    onplay,
+  }: { game: GameState; disabled?: boolean; onplay: (point: Point) => void } = $props()
 
   let hovered = $state<Point | null>(null)
 
@@ -10,7 +14,7 @@
   const at = (index: number) => index + 0.5
 
   const preview = $derived(
-    hovered && game.board[hovered.row]?.[hovered.col] === 'empty' ? hovered : null,
+    !disabled && hovered && game.board[hovered.row]?.[hovered.col] === 'empty' ? hovered : null,
   )
 
   function onkeydown(event: KeyboardEvent, point: Point) {
@@ -74,7 +78,9 @@
   {#each indexes as row (row)}
     {#each indexes as col (col)}
       <rect
-        class="cursor-pointer fill-transparent outline-none focus-visible:stroke-sky-600"
+        class="{disabled
+          ? ''
+          : 'cursor-pointer'} fill-transparent outline-none focus-visible:stroke-sky-600"
         stroke-width="0.06"
         x={col}
         y={row}
@@ -83,6 +89,7 @@
         role="button"
         tabindex="0"
         aria-label="Intersection {col}, {row}"
+        aria-disabled={disabled}
         onclick={() => onplay({ col, row })}
         onkeydown={(event) => onkeydown(event, { col, row })}
         onpointerenter={() => (hovered = { col, row })}

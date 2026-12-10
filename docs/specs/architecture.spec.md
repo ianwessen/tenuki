@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.8 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.9 | Status: Locked | Last updated: 2026-12-09_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -81,7 +81,7 @@ Feature specs sit next to the components they describe. All other documents are 
 | Validation | Open (was Zod) | |
 | Database | SQLite local, PostgreSQL assumed for production | |
 | ORM | Drizzle | |
-| Tests | Vitest | Supertest and Playwright added when needed; BDD tool open |
+| Tests | Vitest, Playwright | Supertest added when needed; BDD tool open |
 | CI | ESLint, Prettier, GitHub Actions | Husky and lint-staged added when needed |
 
 ## 9. Spec system
@@ -100,6 +100,7 @@ first with the board as `<go-board>`: state in, events out. Deferred.
 - ? Hosting and production database
 
 ## Changelog
+- 0.9: Playwright added at the Primitive phase.
 - 0.8: documents moved to docs/, except specs that sit next to their components.
 - 0.7: plain Vite chosen over SvelteKit.
 - 0.6: import convention settled by ADR; minimum Node version set.

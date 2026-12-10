@@ -13,6 +13,7 @@
     "dev": "npm run dev -w @tenuki/web",
     "build": "npm run build -w @tenuki/web",
     "test": "vitest run",
+    "e2e": "npm run e2e -w @tenuki/web --",
     "check": "npm run check --workspaces",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

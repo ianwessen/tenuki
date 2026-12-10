@@ -7,7 +7,7 @@ The POC is built: `apps/web` and `packages/engine`.
 1. `docs/specs/taxonomy.spec.md` (v1.2, Locked): document types, naming, rules
 2. `docs/adr/20261207__adr__split-frontend-backend-svelte.md` (Accepted)
    and `docs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted)
-3. `docs/specs/architecture.spec.md` (v0.8, Locked)
+3. `docs/specs/architecture.spec.md` (v0.9, Locked)
 4. `apps/web/src/board/poc.spec.md` (v0.5, Locked)
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
 6. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
@@ -34,10 +34,12 @@ Raise the conflict instead of picking silently.
 
 ### Test-driven (TDD)
 - Write the test, see it fail, then write the code that makes it pass.
+- Engine rules are tested with Vitest (`*.test.ts`), spec scenarios with Playwright
+  (`apps/web/e2e/*.e2e.ts`, one test per scenario, same name).
 
 ### Done means
 - Spec reviewed, and scenarios cover every acceptance criterion.
-- `npm run lint`, `npm run check`, `npm test` and `npm run build` pass.
+- `npm run lint`, `npm run check`, `npm test`, `npm run build` and `npm run e2e` pass.
 - Spec updated if building revealed something new.
 - Spec index regenerated.
 
@@ -62,11 +64,11 @@ Raise the conflict instead of picking silently.
   - A breaking change takes `!` after the type or scope.
 
 ## Commands
-`npm run dev`, `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run specs:index`.
+`npm run dev`, `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run e2e`, `npm run specs:index`.
+On a fresh clone, run `npx playwright install chromium` once.
 
 ## Phases
-POC -> Primitive -> MVP -> Feature Sets. Current: POC built.
+POC -> Primitive -> MVP -> Feature Sets. Current: Primitive built, not yet reviewed.
 
 ## Next steps, in order
-1. Review `docs/plans/20261209__plan__primitive.md`. No code until it is approved.
-2. Build the Primitive phase.
+1. Review the Primitive build.

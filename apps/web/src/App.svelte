@@ -1,28 +1,77 @@
 <script lang="ts">
-  import { applyMove, createGame, passTurn, type Point } from '@tenuki/engine'
+  import {
+    applyMove,
+    createGame,
+    passTurn,
+    resign,
+    type Color,
+    type Point,
+    type Refusal,
+  } from '@tenuki/engine'
   import Board from './board/Board.svelte'
 
-  let game = $state.raw(createGame())
+  const names: Record<Color, string> = { black: 'Black', white: 'White' }
+  // Refusals without an entry here are silent.
+  const explanations: Partial<Record<Refusal, string>> = {
+    suicide: 'Suicide is not allowed',
+    ko: 'Ko: you cannot retake yet',
+  }
+  const buttonStyle =
+    'cursor-pointer rounded-md border border-stone-400 bg-white px-5 py-2 font-medium text-stone-800 hover:bg-stone-200 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white'
 
-  function play(point: Point) {
-    game = applyMove(game, point)
+  let game = $state.raw(createGame())
+  let message = $state('')
+
+  const over = $derived(game.result !== null)
+  const status = $derived.by(() => {
+    if (!game.result) return `${names[game.currentPlayer]}'s turn`
+    if (game.result.by === 'passes') return 'Game over: both players passed'
+    return `Game over: ${names[game.result.winner]} wins by resignation`
+  })
+
+  function update(next: typeof game) {
+    game = next
+    message = ''
   }
 
-  function pass() {
-    game = passTurn(game)
+  function play(point: Point) {
+    const outcome = applyMove(game, point)
+    if (outcome.ok) update(outcome.state)
+    else message = explanations[outcome.reason] ?? message
+  }
+
+  function confirmResign() {
+    if (confirm(`${names[game.currentPlayer]} resigns. Are you sure?`)) update(resign(game))
+  }
+
+  function newGame() {
+    const inProgress = !over && game.moveCount > 0
+    if (inProgress && !confirm('Abandon this game and start a new one?')) return
+    update(createGame())
   }
 </script>
 
-<main class="flex min-h-screen flex-col items-center justify-center gap-4 bg-stone-100 p-4">
-  <p class="text-lg font-medium text-stone-800" aria-live="polite">
-    {game.currentPlayer === 'black' ? "Black's turn" : "White's turn"}
-  </p>
-  <Board {game} onplay={play} />
-  <button
-    type="button"
-    class="cursor-pointer rounded-md border border-stone-400 bg-white px-5 py-2 font-medium text-stone-800 hover:bg-stone-200"
-    onclick={pass}
-  >
-    Pass
-  </button>
+<main class="flex min-h-screen flex-col items-center justify-center gap-3 bg-stone-100 p-4">
+  <p class="text-lg font-medium text-stone-800" data-testid="status" aria-live="polite">{status}</p>
+  <div class="flex gap-6 text-sm text-stone-600">
+    <p data-testid="captures-black">Black has captured {game.captures.black}</p>
+    <p data-testid="captures-white">White has captured {game.captures.white}</p>
+  </div>
+  <Board {game} disabled={over} onplay={play} />
+  <!-- Keeps its height when empty, so the board does not move. -->
+  <p class="h-5 text-sm text-red-700" data-testid="message" aria-live="polite">{message}</p>
+  <div class="flex gap-3">
+    <button
+      type="button"
+      class={buttonStyle}
+      disabled={over}
+      onclick={() => update(passTurn(game))}
+    >
+      Pass
+    </button>
+    <button type="button" class={buttonStyle} disabled={over} onclick={confirmResign}>
+      Resign
+    </button>
+    <button type="button" class={buttonStyle} onclick={newGame}>New game</button>
+  </div>
 </main>
