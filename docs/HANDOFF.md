@@ -29,7 +29,7 @@
 - Taxonomy: exception for the root architecture spec.
 - MVP games end by resignation, or by two passes with the players agreeing the result.
 - Scoring and reference ruleset: Japanese.
-- Locked: POC spec, architecture spec, Go domain doc.
+- Locked: POC spec, Primitive spec, architecture spec, Go domain doc.
 - Frontend: plain Svelte with Vite, not SvelteKit.
 - Imports use `.ts` extensions (ESM ADR, accepted).
 - Tools: npm workspaces (replacing pnpm), Tailwind CSS, Vitest, ESLint, Prettier, GitHub Actions. Turbo, Husky,

@@ -1,6 +1,6 @@
 # POC Spec — Go Board Render & Stone Placement
 
-_Version: 0.4 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.5 | Status: Locked | Last updated: 2026-12-09_
 _Parent: [architecture.spec.md](../../../../docs/specs/architecture.spec.md)_
 
 ## 1. Purpose
@@ -30,8 +30,7 @@ Terms are defined in [go-game.domain.md](../../../../docs/domain/go-game.domain.
 6. **Turn indicator** — the player can see whose turn it is.
 7. **Hover preview** — hovering an empty intersection shows a faint stone of the current color.
 8. **Consistency** — the board always shows exactly the stones that have been placed.
-9. **Pass** — a player can pass, which places no stone and gives the turn to the other player. Passing
-   twice in a row does not end the game.
+9. **Pass** — a player can pass, which places no stone and gives the turn to the other player.
 
 ## 5. BDD scenarios
 ```gherkin

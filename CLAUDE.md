@@ -8,8 +8,9 @@ The POC is built: `apps/web` and `packages/engine`.
 2. `docs/adr/20261207__adr__split-frontend-backend-svelte.md` (Accepted)
    and `docs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted)
 3. `docs/specs/architecture.spec.md` (v0.8, Locked)
-4. `apps/web/src/board/poc.spec.md` (v0.4, Locked)
-5. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
+4. `apps/web/src/board/poc.spec.md` (v0.5, Locked)
+5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
+6. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
 
 If documents disagree: an Accepted ADR beats the architecture spec, which beats older chat-era wording.
 Raise the conflict instead of picking silently.
@@ -67,4 +68,5 @@ Raise the conflict instead of picking silently.
 POC -> Primitive -> MVP -> Feature Sets. Current: POC built.
 
 ## Next steps, in order
-1. Spec the Primitive phase. First decide whether it includes the server.
+1. Review `docs/plans/20261209__plan__primitive.md`. No code until it is approved.
+2. Build the Primitive phase.
