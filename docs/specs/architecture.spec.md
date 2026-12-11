@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.9 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.10 | Status: Locked | Last updated: 2026-12-10_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -30,7 +30,7 @@ Out: feature behavior (feature specs), game rules (domain and rules docs), deplo
 |---|---|---|
 | POC | Render board, place stones | apps/web/src/board/poc.spec.md |
 | Primitive | End-to-end game loop, barely usable | Next to the components it covers |
-| MVP | Complete game for two authenticated players over the network; ends by resignation, or by two passes with the players agreeing the result; Japanese (territory) scoring | Co-located feature specs |
+| MVP | Complete game for two players over the network, first as guests by invite link, then with accounts; ends by resignation, or by two passes with the players agreeing the result; Japanese (territory) scoring | Co-located feature specs |
 | Feature Sets | Automated scoring, AI, history, chat and so on | Co-located feature specs |
 
 ## 5. Topology
@@ -77,7 +77,7 @@ Feature specs sit next to the components they describe. All other documents are 
 | API | REST | tRPC deferred |
 | Real-time | Socket.io | Game play first; chat later |
 | Session layer | Effect, as needed | Revisit at Primitive |
-| Auth | Open (was Auth.js) | Needs ADR before MVP; Socket.io handshake must be authenticated |
+| Auth | Better Auth for accounts; cookie token for guests | See the accounts and guest play ADRs; Socket.io connections check Origin and identity |
 | Validation | Open (was Zod) | |
 | Database | SQLite local, PostgreSQL assumed for production | |
 | ORM | Drizzle | |
@@ -94,12 +94,13 @@ Other frameworks (Elm, React, Solid, Mithril, Foldkit) are tried behind a Web Co
 first with the board as `<go-board>`: state in, events out. Deferred.
 
 ## 11. Open questions
-- ? Auth across origins, and whether Auth.js stays
+- ? Email service for account verification and password reset
 - ? Schema library for packages/protocol
 - ? BDD tooling
 - ? Hosting and production database
 
 ## Changelog
+- 0.10: guest play and accounts settled by ADR; MVP no longer requires accounts to play.
 - 0.9: Playwright added at the Primitive phase.
 - 0.8: documents moved to docs/, except specs that sit next to their components.
 - 0.7: plain Vite chosen over SvelteKit.

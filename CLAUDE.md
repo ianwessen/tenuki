@@ -6,8 +6,10 @@ The POC is built: `apps/web` and `packages/engine`.
 ## Read in this order
 1. `docs/specs/taxonomy.spec.md` (v1.2, Locked): document types, naming, rules
 2. `docs/adr/20261207__adr__split-frontend-backend-svelte.md` (Accepted)
-   and `docs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted)
-3. `docs/specs/architecture.spec.md` (v0.9, Locked)
+   and `docs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted),
+   `docs/adr/20261210__adr__guest-play.md` (Accepted)
+   and `docs/adr/20261210__adr__accounts-with-better-auth.md` (Accepted)
+3. `docs/specs/architecture.spec.md` (v0.10, Locked)
 4. `apps/web/src/board/poc.spec.md` (v0.5, Locked)
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
 6. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals

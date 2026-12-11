@@ -11,8 +11,7 @@
   commit 8037922.
 
 ## Open questions
-1. Auth across frontend and API origins, and whether Auth.js stays. Leaning: cookie sessions, with
-   frontends and API on subdomains of one domain.
+1. Email service for account verification and password reset.
 2. Schema library for packages/protocol. v0.3 listed Zod; reopened in December (Effect Schema is a candidate).
 3. Foldkit / Effect UI as a frontend experiment.
 4. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
@@ -35,5 +34,9 @@
 - Tools: npm workspaces (replacing pnpm), Tailwind CSS, Vitest, ESLint, Prettier, GitHub Actions. Turbo, Husky,
   lint-staged and Supertest are added when needed. Playwright was added at the Primitive phase.
 
+## Decided 2026-12-10
+- ADR on guest play without accounts: accepted.
+- ADR on accounts with Better Auth: accepted.
+
 ## Not written yet
-Other domain docs, auth ADR, any feature spec.
+Other domain docs, any feature spec.
