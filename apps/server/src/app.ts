@@ -1,12 +1,23 @@
 import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
-import type { CreateResponse, JoinResponse, RestError } from '@tenuki/protocol'
+import {
+  actionRequest,
+  subscribeRequest,
+  type ActionAck,
+  type ClientToServerEvents,
+  type CreateResponse,
+  type JoinResponse,
+  type RestError,
+  type ServerToClientEvents,
+  type SubscribeAck,
+} from '@tenuki/protocol'
 import cors from 'cors'
 import express, { type Request, type Response } from 'express'
+import { Server } from 'socket.io'
 import { hasRoomFor, type Limits } from './expiry.ts'
 import { newToken, readToken, setCookieHeader } from './guest.ts'
-import { requireOrigin } from './origin.ts'
-import { join, newRoom } from './room.ts'
+import { isAllowedOrigin, requireOrigin } from './origin.ts'
+import { act, join, newRoom, seatFor, view, type Room } from './room.ts'
 import { createStore } from './store.ts'
 
 export type Config = {
@@ -17,6 +28,15 @@ export type Config = {
 }
 
 const refusal = (reason: RestError['reason']): RestError => ({ reason })
+
+const roomName = (gameId: string) => `game:${gameId}`
+
+/** A client may leave out the ack function. */
+const replyWith =
+  <T>(ack: unknown) =>
+  (response: T) => {
+    if (typeof ack === 'function') ack(response)
+  }
 
 export function createApp(config: Config) {
   const store = createStore()
@@ -31,6 +51,17 @@ export function createApp(config: Config) {
     const existing = readToken(req.headers.cookie)
     return { token: existing ?? newToken(), isNew: existing === null }
   }
+  const server = createServer(app)
+  const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
+    cors: { origin: config.origins, credentials: true },
+    // The `cors` option does not cover WebSocket connections, so every connection is checked here.
+    allowRequest: (req, callback) =>
+      callback(null, isAllowedOrigin(req.headers.origin, config.origins)),
+  })
+
+  /** Tells everyone watching a game what it now looks like. */
+  const publish = (room: Room) => io.to(roomName(room.id)).emit('game', view(room))
+
   const issueCookie = (res: Response, guest: ReturnType<typeof guestOf>) => {
     if (guest.isNew) res.append('Set-Cookie', setCookieHeader(guest.token, config.secureCookies))
   }
@@ -63,11 +94,47 @@ export function createApp(config: Config) {
       return
     }
     store.set(joined.room)
+    if (joined.room !== room) publish(joined.room) // White has taken the seat
     issueCookie(res, guest)
     res.status(200).json({ seat: joined.seat } satisfies JoinResponse)
   })
 
-  const server = createServer(app)
+  io.on('connection', (socket) => {
+    // Who this is comes from the cookie on the handshake, never from a message.
+    const token = readToken(socket.handshake.headers.cookie)
+
+    socket.on('subscribe', (request: unknown, ack: unknown) => {
+      const reply = replyWith<SubscribeAck>(ack)
+      const parsed = subscribeRequest.safeParse(request)
+      if (!parsed.success) return reply({ ok: false, reason: 'invalid' })
+
+      const room = store.get(parsed.data.gameId, config.now(), config.limits)
+      if (!room) return reply({ ok: false, reason: 'gone' })
+      const seat = token === null ? null : seatFor(room, token)
+      if (!seat) return reply({ ok: false, reason: 'not-seated' })
+
+      void socket.join(roomName(room.id))
+      reply({ ok: true, seat, view: view(room) })
+    })
+
+    socket.on('action', (request: unknown, ack: unknown) => {
+      const reply = replyWith<ActionAck>(ack)
+      const parsed = actionRequest.safeParse(request)
+      if (!parsed.success) return reply({ ok: false, reason: 'invalid' })
+
+      const now = config.now()
+      const room = store.get(parsed.data.gameId, now, config.limits)
+      if (!room) return reply({ ok: false, reason: 'gone' })
+      if (token === null) return reply({ ok: false, reason: 'not-seated' })
+
+      const outcome = act(room, token, parsed.data.action, now)
+      if (!outcome.ok) return reply({ ok: false, reason: outcome.reason })
+
+      store.set(outcome.room)
+      publish(outcome.room)
+      reply({ ok: true })
+    })
+  })
 
   return {
     store,
@@ -84,7 +151,7 @@ export function createApp(config: Config) {
     close: () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections()
-        server.close(() => resolve())
+        void io.close(() => resolve()) // also closes the HTTP server
       }),
   }
 }
