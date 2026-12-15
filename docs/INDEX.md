@@ -8,9 +8,9 @@ _Generated: 2026-12-15_
 | | Count |
 |---|---|
 | Total documents | 14 |
-| Acceptance criteria | 51 |
-| BDD scenarios | 39 |
-| Open questions | 8 |
+| Acceptance criteria | 52 |
+| BDD scenarios | 40 |
+| Open questions | 7 |
 
 ## 📋 Specs
 
@@ -23,7 +23,7 @@ _🟢 Locked · v0.1 · 9 criteria · 11 scenarios_
 - **[Architecture Spec — Tenuki](/docs/specs/architecture.spec.md)**  
 _🟢 Locked · v0.11 · ⚠️ 3 open questions_
 - **[Guest Play Spec — Two People, Two Screens, No Accounts](/docs/specs/guest-play.spec.md)**  
-_🟢 Locked · v0.1 · 14 criteria · 20 scenarios · ⚠️ 4 open questions_
+_🟢 Locked · v0.2 · 15 criteria · 21 scenarios · ⚠️ 3 open questions_
 - **[Document Taxonomy](/docs/specs/taxonomy.spec.md)**  
 _🟢 Locked · v1.2 · 7 criteria · ⚠️ 1 open questions_
 

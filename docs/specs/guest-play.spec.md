@@ -1,6 +1,6 @@
 # Guest Play Spec — Two People, Two Screens, No Accounts
 
-_Version: 0.1 | Status: Locked | Last updated: 2026-12-14_
+_Version: 0.2 | Status: Locked | Last updated: 2026-12-14_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 _Builds on: [primitive.spec.md](/apps/web/src/primitive.spec.md)_
 
@@ -63,7 +63,10 @@ assumption 1 in particular will change in a later slice.
 13. **Other sites** — an action sent from any page other than Tenuki's own is refused and changes
     nothing.
 14. **Another game** — a guest can leave their game and start a new one. If their game is in progress,
-    they are asked to confirm first. Leaving does not end the game for the other guest.
+    they are asked to confirm first. Leaving does not end the game for the other guest, and the guest
+    can come back to it by its invite link.
+15. **Preview on your turn only** — a guest sees a preview stone under the pointer only while the game
+    is in progress and it is their colour's turn. The preview is in their colour.
 
 ## 6. BDD scenarios
 ```gherkin
@@ -190,19 +193,31 @@ Feature: Guest play
     When Black starts another game and confirms
     Then Black should have a new game waiting for an opponent
     And White should still see the first game in progress
+    When Black opens the first game's invite link
+    Then Black should still be Black in the first game, in progress
+
+  Scenario: A preview only on my turn
+    Given a game in progress between Black and White
+    When White points at (4,4)
+    Then White should see no preview stone
+    When Black points at (4,4)
+    Then Black should see a black preview stone at (4,4)
+    When Black plays at (4,4)
+    And White points at (0,0)
+    Then White should see a white preview stone at (0,0)
 ```
 
 ## 7. Success criteria
-All 20 scenarios pass in end-to-end tests that use two separate browsers for the two seats, and the
+All 21 scenarios pass in end-to-end tests that use two separate browsers for the two seats, and the
 Primitive scenarios still pass.
 
 ## 8. Open questions
 - ? A lobby for finding a game, replacing the invite link as the main way in. A later slice.
-- ? When Black leaves a game in progress (criterion 14), can they come back to it by its link? This
-  spec says yes, since the link and the seat survive.
 - ? Should a guest see whether their opponent is connected? Out of scope for now.
 - ? How do the players settle a game that ends by two passes? It needs a way to agree the result and is
   left to a later spec.
 
 ## Changelog
+- 0.2: a guest who leaves a game can come back to it by its link (was an open question, and is how it
+  was built). New criterion 15: the preview stone shows only on your own turn.
 - 0.1: first draft. Assumptions confirmed for this stage and the spec locked.
