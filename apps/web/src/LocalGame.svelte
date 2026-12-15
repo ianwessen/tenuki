@@ -9,10 +9,12 @@
     type Refusal,
   } from '@tenuki/engine'
   import Board from './board/Board.svelte'
+  import ConfirmDialog from './ConfirmDialog.svelte'
   import { createGame as createOnlineGame } from './online/client.ts'
   import { buttonStyle } from './ui.ts'
 
   const names: Record<Color, string> = { black: 'Black', white: 'White' }
+  const opponent = (color: Color): Color => (color === 'black' ? 'white' : 'black')
   // Refusals without an entry here are silent.
   const explanations: Partial<Record<Refusal, string>> = {
     suicide: 'Suicide is not allowed',
@@ -40,8 +42,11 @@
     else message = explanations[outcome.reason] ?? message
   }
 
-  function confirmResign() {
-    if (confirm(`${names[game.currentPlayer]} resigns. Are you sure?`)) update(resign(game))
+  let confirmingResign = $state(false)
+
+  function resignConfirmed() {
+    confirmingResign = false
+    update(resign(game))
   }
 
   let startError = $state('')
@@ -77,7 +82,12 @@
     >
       Pass
     </button>
-    <button type="button" class={buttonStyle} disabled={over} onclick={confirmResign}>
+    <button
+      type="button"
+      class={buttonStyle}
+      disabled={over}
+      onclick={() => (confirmingResign = true)}
+    >
       Resign
     </button>
     <button type="button" class={buttonStyle} onclick={newGame}>New game</button>
@@ -85,3 +95,15 @@
   <button type="button" class={buttonStyle} onclick={playOnline}>Play a friend online</button>
   <p class="h-5 text-sm text-red-700" data-testid="start-error" aria-live="polite">{startError}</p>
 </main>
+
+<ConfirmDialog
+  show={confirmingResign}
+  title="Resign this game?"
+  message="{names[game.currentPlayer]} resigns and {names[
+    opponent(game.currentPlayer)
+  ]} wins. Are you sure?"
+  confirmLabel="Resign"
+  cancelLabel="Keep playing"
+  onconfirm={resignConfirmed}
+  oncancel={() => (confirmingResign = false)}
+/>

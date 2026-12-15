@@ -9,6 +9,7 @@ export const stone = (page: Page, col: number, row: number) =>
 export const stones = (page: Page) => page.locator('[data-stone]')
 export const preview = (page: Page) => page.locator('[data-preview]')
 export const status = (page: Page) => page.getByTestId('status')
+export const dialog = (page: Page) => page.getByRole('dialog')
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
 /** Plays moves written as in the specs, for example "B(1,0) W(1,1)". */

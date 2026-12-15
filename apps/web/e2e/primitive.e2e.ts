@@ -1,6 +1,6 @@
 // Scenarios from ../src/primitive.spec.md
 import { expect, test, type Page } from '@playwright/test'
-import { button, play, point, preview, status, stone, stones } from './helpers.ts'
+import { button, dialog, play, point, preview, status, stone, stones } from './helpers.ts'
 
 const KO = 'B(1,0) W(2,0) B(0,1) W(3,1) B(1,2) W(2,2) B(8,8) W(1,1) B(2,1)'
 
@@ -75,14 +75,24 @@ test('Passes that are not in a row', async ({ page }) => {
 })
 
 test('Resigning', async ({ page }) => {
-  answer(page, true)
   await button(page, 'Resign').click()
+  await expect(dialog(page)).toContainText('Black resigns and White wins')
+  await dialog(page).getByRole('button', { name: 'Resign', exact: true }).click()
+  await expect(dialog(page)).toHaveCount(0)
   await expect(status(page)).toHaveText('Game over: White wins by resignation')
 })
 
 test('Cancelling a resignation', async ({ page }) => {
-  answer(page, false)
   await button(page, 'Resign').click()
+  await dialog(page).getByRole('button', { name: 'Keep playing', exact: true }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(status(page)).toHaveText("Black's turn")
+
+  // Escape cancels too.
+  await button(page, 'Resign').click()
+  await expect(dialog(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toHaveCount(0)
   await expect(status(page)).toHaveText("Black's turn")
 })
 
