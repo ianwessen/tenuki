@@ -7,8 +7,8 @@ _Generated: 2026-12-15_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 13 |
-| Acceptance criteria | 47 |
+| Total documents | 14 |
+| Acceptance criteria | 51 |
 | BDD scenarios | 39 |
 | Open questions | 8 |
 
@@ -61,3 +61,10 @@ _2026-12-10_
 - **[ADR: Guest play without accounts](/docs/adr/20261210__adr__guest-play.md)**  
 _2026-12-10_  
 > 1. Two people can play without accounts, joined by an invite link. This is the first MVP slice, and accounts follow.
+
+## ⚙️ Runbooks
+
+_Operational procedures_
+
+- **[Debugging Guest Play](/docs/runbooks/debug-guest-play.runbook.md)**  
+_4 criteria_

@@ -42,6 +42,8 @@
 - Schema library for packages/protocol: Zod. Effect Schema was the alternative.
 - Guest play plan: locked. The local game stays at `/`; online games are at `#/game/<id>`; the guest cookie
   lasts 7 days; a test-only server entry (`apps/server/e2e/server.ts`) gives e2e a clock and a reset.
+- First runbook: docs/runbooks/debug-guest-play.runbook.md. The taxonomy reserved runbooks for after the
+  MVP; written early because the owner relies on plain-English docs to debug and maintain the project.
 - Dependencies approved for guest play: zod, express, cors, socket.io, socket.io-client, @types/express,
   @types/cors.
 
