@@ -4,6 +4,7 @@ import {
   type Browser,
   type BrowserContext,
   type Page,
+  type WebSocketRoute,
 } from '@playwright/test'
 import { io } from 'socket.io-client'
 
@@ -83,5 +84,38 @@ export async function sendAsGuest(context: BrowserContext, event: string, payloa
     return await socket.timeout(5000).emitWithAck(event, payload)
   } finally {
     socket.close()
+  }
+}
+
+/**
+ * Lets a test cut a guest's live connection and later let it back, so the app has to reconnect.
+ * Install it before the guest opens the game. Going offline would not do: Chromium holds the
+ * messages and delivers them on the way back, and nothing is reconnected.
+ *
+ * The connection starts on HTTP polling and then upgrades to a WebSocket. Cutting before the
+ * upgrade finishes leaves the polling in place, and a request already in flight still delivers.
+ * So `cut` waits for the page to announce the upgrade (the packet "5") first.
+ */
+export async function watchConnection(context: BrowserContext) {
+  const live: WebSocketRoute[] = []
+  let upgraded = false
+  await context.routeWebSocket(/socket\.io/, (page) => {
+    const server = page.connectToServer()
+    page.onMessage((message) => {
+      server.send(message)
+      if (message === '5') upgraded = true
+    })
+    server.onMessage((message) => page.send(message))
+    live.push(page, server)
+  })
+  return {
+    /** Closes the live connection, and refuses the polling that would replace it. */
+    cut: async () => {
+      await expect.poll(() => upgraded).toBe(true)
+      await context.route(/socket\.io/, (route) => route.abort())
+      await Promise.all(live.splice(0).map((socket) => socket.close()))
+    },
+    /** Lets the app reach the server again. It reconnects on its own schedule. */
+    restore: () => context.unroute(/socket\.io/),
   }
 }

@@ -13,6 +13,7 @@ import {
   status,
   stone,
   stones,
+  watchConnection,
 } from './helpers.ts'
 
 const seat = (page: Page) => page.getByTestId('seat')
@@ -202,4 +203,49 @@ test('Resigning ends the game for both', async ({ browser }) => {
       expect(status(page)).toHaveText('Game over: White wins by resignation'),
     ),
   )
+})
+
+test('Refreshing keeps my seat', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await point(black, 4, 4).click()
+  await expect(stone(white, 4, 4)).toHaveAttribute('data-stone', 'black')
+
+  await white.reload()
+  await expect(seat(white)).toHaveText('You are White')
+  await expect(stone(white, 4, 4)).toHaveAttribute('data-stone', 'black')
+  await expect(status(white)).toHaveText("White's turn")
+})
+
+test('Reopening the link keeps my seat', async ({ browser }) => {
+  const { black, white, link } = await gameInProgress(browser)
+  await white.close()
+
+  // The same browser: a new tab in the same context, so the same cookie.
+  const reopened = await white.context().newPage()
+  await reopened.goto(link)
+  await expect(seat(reopened)).toHaveText('You are White')
+
+  await point(black, 4, 4).click()
+  await point(reopened, 0, 0).click()
+  await expect(stone(reopened, 0, 0)).toHaveAttribute('data-stone', 'white')
+  await expect(stone(black, 0, 0)).toHaveAttribute('data-stone', 'white')
+})
+
+test('Catching up after a disconnection', async ({ browser }) => {
+  const black = await guest(browser)
+  const link = await startGame(black)
+  const white = await guest(browser)
+  const connection = await watchConnection(white.context())
+  await white.goto(link)
+  await expect(status(white)).toHaveText("Black's turn")
+
+  await connection.cut()
+  await point(black, 4, 4).click()
+  await expect(stone(black, 4, 4)).toBeVisible()
+  await expect(stone(white, 4, 4)).toHaveCount(0) // White is cut off and cannot have heard
+
+  await connection.restore()
+  // The app reconnects by itself, which can take several seconds.
+  await expect(stone(white, 4, 4)).toBeVisible({ timeout: 20_000 })
+  await expect(status(white)).toHaveText("White's turn")
 })
