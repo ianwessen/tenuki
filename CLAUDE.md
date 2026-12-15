@@ -10,7 +10,7 @@ The POC is built: `apps/web` and `packages/engine`.
    `docs/adr/20261210__adr__guest-play.md` (Accepted)
    and `docs/adr/20261210__adr__accounts-with-better-auth.md` (Accepted)
 3. `docs/specs/architecture.spec.md` (v0.11, Locked)
-4. `apps/web/src/board/poc.spec.md` (v0.5, Locked)
+4. `apps/web/src/board/poc.spec.md` (v0.6, Locked)
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
 6. `docs/specs/guest-play.spec.md` (v0.2, Locked)
    and `docs/specs/accounts.spec.md` (v0.1, Locked)

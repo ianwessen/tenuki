@@ -7,8 +7,8 @@ _Generated: 2026-12-15_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 15 |
-| Acceptance criteria | 70 |
+| Total documents | 16 |
+| Acceptance criteria | 80 |
 | BDD scenarios | 66 |
 | Open questions | 11 |
 
@@ -37,6 +37,8 @@ _Transient implementation documents_
 _2026-12-09_
 - **[Primitive Plan — A Playable Game](/docs/plans/20261209__plan__primitive.md)**  
 _2026-12-09_
+- **[Accounts Plan — Who You Are on Tenuki](/docs/plans/20261214__plan__accounts.md)**  
+_2026-12-14_
 - **[Guest Play Plan — Two People, Two Screens](/docs/plans/20261214__plan__guest-play.md)**  
 _2026-12-14_
 
