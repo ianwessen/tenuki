@@ -78,11 +78,26 @@ For all JavaScript and TypeScript.
 ## Git
 - One branch: `main`.
 - Commit and push only when I ask.
-- Use [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
-  - Types: `feat`, `fix`, `docs`, `test`, `refactor`, `build`, `ci`, `chore`.
-  - Scope is optional, for example `web` or `engine`.
-  - Summary in the imperative, lower case, no final period.
+- Every commit follows [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
+  Check the subject against these rules before committing, every time, however small the commit.
+  - **Types:**
+    - `feat`: behavior a player or the API can see.
+    - `fix`: a bug.
+    - `refactor`: a change with no behavior change.
+    - `test`: tests only.
+    - `docs`: any document: specs, ADRs, plans, runbooks, `CLAUDE.md`, `HANDOFF.md`.
+    - `build`: dependencies and workspaces.
+    - `ci`: workflows.
+    - `chore`: anything else.
+  - **Scope** is optional. Use one of `web`, `server`, `engine`, `protocol`, `e2e` when the change is in
+    that place. Leave it out when the change is across the repo or the type already says where
+    (`docs`, `ci`, `build`).
+  - **Summary:** imperative, lower case, no final period, 72 characters or fewer.
+  - **Body** is optional. Leave a blank line, then say why, not what. The attribution line goes last.
   - A breaking change takes `!` after the type or scope.
+  - **One logical change per commit.** If the subject needs "and" to describe two things, split it.
+    A change and its tests go in the same commit.
+  - Do not rewrite pushed history to fix an old message.
 
 ## Commands
 `npm run dev`, `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run e2e`, `npm run specs:index`.
