@@ -7,10 +7,10 @@ _Generated: 2026-12-15_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 14 |
-| Acceptance criteria | 53 |
-| BDD scenarios | 41 |
-| Open questions | 7 |
+| Total documents | 15 |
+| Acceptance criteria | 70 |
+| BDD scenarios | 66 |
+| Open questions | 11 |
 
 ## 📋 Specs
 
@@ -20,6 +20,8 @@ _Living behavior contracts — always current_
 _🟢 Locked · v0.6 · 10 criteria · 9 scenarios_
 - **[Primitive Spec — A Playable Game](/apps/web/src/primitive.spec.md)**  
 _🟢 Locked · v0.1 · 9 criteria · 11 scenarios_
+- **[Accounts Spec — Who You Are on Tenuki](/docs/specs/accounts.spec.md)**  
+_🟡 Draft · v0.1 · 17 criteria · 25 scenarios · ⚠️ 4 open questions_
 - **[Architecture Spec — Tenuki](/docs/specs/architecture.spec.md)**  
 _🟢 Locked · v0.11 · ⚠️ 3 open questions_
 - **[Guest Play Spec — Two People, Two Screens, No Accounts](/docs/specs/guest-play.spec.md)**  
