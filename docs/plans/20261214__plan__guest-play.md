@@ -177,4 +177,39 @@ runner for the server (Vitest already runs).
   already exercise the schemas, so I left them for you to approve separately.
 
 ## Outcome notes
-_Filled in once built._
+Built 2026-12-14. 106 Vitest tests and 39 Playwright tests pass: the 20 guest play scenarios, one
+test each with the spec's name, and the 19 POC and Primitive scenarios. The guest play file was run
+repeatedly with no flakiness.
+
+**Differences from the plan**
+- The REST and socket schemas are in one `messages.ts`, not `rest.ts` and `socket.ts`.
+- `act` checks "over" before "not your turn", so once a game ends both seats are told `over`.
+- `createApp` also returns its Express `app`, which is how the test entry adds its routes. The test
+  entry empties the server by sweeping with nothing kept, so the store has no extra method for it.
+- The board stays open to clicks during a game in progress, whoever's turn it is. The spec has a
+  player told "It is not your turn", so the click has to reach the server. Pass and Resign are
+  disabled out of turn.
+- Wording the two games share moved to `text.ts`, and `ui.ts` holds the button styles.
+- At the owner's request, resigning and starting a new game use an in-app dialog
+  (`ConfirmDialog.svelte`) instead of the browser's `confirm`, in the local game as well. The
+  Primitive e2e tests were changed to match. The spec scenarios did not change.
+- A "New game" button on the online screen starts another game, which the plan did not list. It is
+  how the "Leaving a game in progress" scenario is done.
+- `online/start.ts` holds the start-a-game step and its failure wording, used by both screens.
+- A runbook, `docs/runbooks/debug-guest-play.runbook.md`, was added at the owner's request.
+
+**What the tests showed**
+- Several scenarios passed the first time they ran, because the server had been built and tested
+  first: the foreign origin, both expiry scenarios, keeping a seat, and acting for the other colour.
+  They stand as guards. The disconnection scenario was shown to fail when the client's re-subscribe
+  was removed.
+- The disconnection risk in this plan came true: `context.setOffline` does not force a reconnect.
+  The test now cuts the connection itself. It must wait for the connection to finish upgrading to a
+  WebSocket first. The runbook records this.
+- Cookies across ports worked as expected: `localhost:4173` to `localhost:3001` is one site.
+
+**Left out, on purpose**
+- A limit per guest or per address on starting games.
+- The protocol contract tests from HANDOFF. The socket tests exercise the schemas.
+- On the other guest's screen, hovering a point shows a ghost stone in the colour of the player to
+  move, even when it is not their turn.

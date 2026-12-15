@@ -1,6 +1,6 @@
 # Debugging Guest Play
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-14 (after the web slices)_
 _Behavior: [guest-play.spec.md](/docs/specs/guest-play.spec.md). Reasons: [guest play ADR](/docs/adr/20261210__adr__guest-play.md). Build: [guest play plan](/docs/plans/20261214__plan__guest-play.md)._
 
 For when two people playing over the network is not working, or you come back to this after a break
@@ -92,6 +92,17 @@ The live connection is down or never opened.
 - If a player's connection drops, the page reconnects by itself, usually within a few seconds, and
   then shows the current board. A player who closes and reopens the link also gets the current board.
 
+### "Too many games right now, try again later"
+The server already holds its limit of games (100 by default, `MAX_GAMES`). Games that have ended or
+gone quiet are dropped automatically (see section 4), so this clears by itself. Games already in
+progress are not affected, and neither is joining them. To allow more, raise `MAX_GAMES`. A limit per
+person or per address does not exist yet, so one script can use up all the room.
+
+### I pressed "New game" in the middle of a game
+Expected. A game in progress asks first. Leaving does not end it: the opponent can carry on, and you
+can return to it by opening its link again in the same browser. A game that has not started, or has
+ended, does not ask.
+
 ### "It is not your turn" when you think it is
 The server believes it is the other colour's turn, and the server is right. Check the status line
 above the board on both screens. A move that was refused changes nothing, so the board is the truth.
@@ -130,6 +141,8 @@ test server, opens real browsers, and plays games between two of them.
 - **Every guest play test must stay in `apps/web/e2e/guest-play.e2e.ts`.** They share one test
   server which is emptied before each test. In two files they could run at the same moment and
   clear each other's games.
+- **Time-based tests move the clock, they do not wait.** "An ended game is kept for one hour" asks
+  the test server to jump forward 59 and then 61 minutes.
 - **The test server is not the real one.** `apps/server/e2e/server.ts` is the same server with a
   clock the tests can move forward (to test "an hour later") and a reset. The real entry point
   does not include these.
