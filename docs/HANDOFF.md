@@ -1,5 +1,35 @@
 # Handoff notes (assembled 2026-12-09)
 
+## Where we stopped
+_Refreshed at sign-off. Last refreshed: 2026-12-14._
+
+- **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
+  the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
+  table and its migration), commit `3298e0e`.
+- **CI:** green for `3298e0e` (run 49477009042). `better-sqlite3` installs and runs on the Linux runner, so
+  the risk the plan listed for it is settled.
+- **Not started:** accounts steps 2 to 10 in `docs/plans/20261214__plan__accounts.md`.
+- **Uncommitted or half-done:** nothing.
+- **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
+  yet answered. Nothing depends on it.
+
+## What's next
+In order. The plan has the detail for the first group.
+1. Accounts step 2: the `Mailer` interface, with a console mailer and a memory mailer.
+2. Accounts step 3: seats held by identity (user or guest), with names in `GameView`. This is the first
+   change to the existing game code, so every guest play test must keep passing.
+3. Accounts steps 4 to 8: the limiter rule, the Better Auth module, wiring the limiter, viewers in the
+   routes and sockets, the test entry. Then step 9, the web in five slices, and step 10, closing out.
+   Step 5 is where Better Auth's tables are generated, and where the "verify" items in the plan are settled
+   (option names, expired versus used links, the reset link's token in the hash).
+
+Later, not yet planned:
+- The email provider, before deployment (open question 1).
+- Saved games and a history of them: the next spec after accounts.
+- Soft deletion of accounts. A lobby for finding a game. A limit on starting games per person.
+- Hosting, and the production database. The schema is SQLite now and would need writing again.
+- Small visual polish, as it comes up.
+
 ## Provenance
 - taxonomy.spec.md: the March original from git (commit 8037922), with the year in its date corrected.
 - architecture.spec.md: v0.3 rebuilt from that chat's draft and edits, then updated to v0.4 with the

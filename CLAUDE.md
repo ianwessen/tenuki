@@ -14,7 +14,7 @@ The POC is built: `apps/web` and `packages/engine`.
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
 6. `docs/specs/guest-play.spec.md` (v0.2, Locked)
    and `docs/specs/accounts.spec.md` (v0.1, Locked)
-7. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
+7. `docs/HANDOFF.md`: where we stopped, what's next, open questions, unapproved proposals, and how these files were assembled
 
 If documents disagree: an Accepted ADR beats the architecture spec, which beats older chat-era wording.
 Raise the conflict instead of picking silently.
@@ -70,6 +70,10 @@ For all JavaScript and TypeScript.
 - ADRs, decisions and every other document go in `docs/`.
 - ADRs are append-only once Accepted.
 - `docs/INDEX.md` is generated. Never edit it by hand.
+- Keep `docs/HANDOFF.md` current, so a returning session can pick up from it alone. Update "Where we
+  stopped" and "What's next" when a plan step is finished, when a decision is made, after a push and its
+  CI result, and always when I sign off. Set the "last refreshed" date each time. If it disagrees with
+  `git log` or the code, fix it. A stale handoff is worse than none.
 
 ## Git
 - One branch: `main`.
