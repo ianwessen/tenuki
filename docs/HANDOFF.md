@@ -6,10 +6,12 @@ _Refreshed at sign-off. Last refreshed: 2026-12-14._
 - **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
   the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
   table and its migration), commit `3298e0e`.
-- **CI:** green for `3298e0e` (run 49477009042). `better-sqlite3` installs and runs on the Linux runner, so
-  the risk the plan listed for it is settled.
+- **CI:** green for `3298e0e` (run 49477009042), the last code change. `better-sqlite3` installs and runs on
+  the Linux runner, so the risk the plan listed for it is settled. Commits after it are documents only
+  (this handoff, `CLAUDE.md`); glance at the latest run on GitHub Actions to confirm it is green too.
+- **Signed off:** end of the 2026-12-14 session. Everything is committed and pushed to `main`.
 - **Not started:** accounts steps 2 to 10 in `docs/plans/20261214__plan__accounts.md`.
-- **Uncommitted or half-done:** nothing.
+- **Uncommitted or half-done:** nothing. Accounts step 2 has not been started.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 
