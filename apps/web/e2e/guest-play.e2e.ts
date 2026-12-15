@@ -2,10 +2,25 @@
 // They share one test server, which is emptied before each test, so every guest play scenario
 // must stay in this file: Playwright runs the tests of one file in order, on one worker.
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
-import { button, newGuest, point, resetServer, status, stones } from './helpers.ts'
+import {
+  button,
+  dialog,
+  newGuest,
+  playAs,
+  point,
+  resetServer,
+  sendAsGuest,
+  status,
+  stone,
+  stones,
+} from './helpers.ts'
 
 const seat = (page: Page) => page.getByTestId('seat')
 const inviteLink = (page: Page) => page.getByTestId('invite-link')
+const message = (page: Page) => page.getByTestId('message')
+const captures = (page: Page, color: 'Black' | 'White') =>
+  page.getByTestId(`captures-${color.toLowerCase()}`)
+const gameIdOf = (link: string) => link.split('/').pop()!
 
 const open: BrowserContext[] = []
 
@@ -91,4 +106,100 @@ test('A link to a game that does not exist', async ({ browser }) => {
   const page = await guest(browser)
   await page.goto('/#/game/does-not-exist')
   await expect(page.getByText('This game no longer exists')).toBeVisible()
+})
+
+test('Playing out of turn is refused', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await point(white, 4, 4).click()
+  await expect(message(white)).toHaveText('It is not your turn')
+  await expect(message(black)).toHaveText('')
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stones(page)).toHaveCount(0)
+      await expect(status(page)).toHaveText("Black's turn")
+    }),
+  )
+})
+
+test('A guest cannot act for the other colour', async ({ browser }) => {
+  const { black, white, link } = await gameInProgress(browser)
+  const forged = {
+    gameId: gameIdOf(link),
+    action: { type: 'play', point: { col: 4, row: 4 } },
+    seat: 'black',
+  }
+  expect(await sendAsGuest(white.context(), 'action', forged)).toEqual({
+    ok: false,
+    reason: 'not-your-turn',
+  })
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stone(page, 4, 4)).toHaveCount(0)
+      await expect(status(page)).toHaveText("Black's turn")
+    }),
+  )
+})
+
+test('A move shows on both screens', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await point(black, 4, 4).click()
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stone(page, 4, 4)).toHaveAttribute('data-stone', 'black')
+      await expect(status(page)).toHaveText("White's turn")
+    }),
+  )
+})
+
+test('A refused move stays private', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await playAs({ B: black, W: white }, 'B(8,8) W(1,0) B(8,7) W(0,1)')
+  await point(black, 0, 0).click()
+  await expect(message(black)).toHaveText('Suicide is not allowed')
+  await expect(message(white)).toHaveText('')
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stone(page, 0, 0)).toHaveCount(0)
+      await expect(stones(page)).toHaveCount(4)
+      await expect(status(page)).toHaveText("Black's turn")
+    }),
+  )
+})
+
+test('Captures show on both screens', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await playAs({ B: black, W: white }, 'B(1,0) W(1,1) B(0,1) W(8,8) B(2,1) W(8,7) B(1,2)')
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stone(page, 1, 1)).toHaveCount(0)
+      await expect(captures(page, 'Black')).toHaveText('Black has captured 1')
+    }),
+  )
+})
+
+test('Two passes end the game for both', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await button(black, 'Pass').click()
+  await expect(status(white)).toHaveText("White's turn")
+  await button(white, 'Pass').click()
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(status(page)).toHaveText('Game over: both players passed')
+      await expect(point(page, 4, 4)).toHaveAttribute('aria-disabled', 'true')
+      await expect(button(page, 'Pass')).toBeDisabled()
+      await expect(button(page, 'Resign')).toBeDisabled()
+    }),
+  )
+})
+
+test('Resigning ends the game for both', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+  await button(black, 'Resign').click()
+  await expect(dialog(black)).toContainText('Black resigns and White wins')
+  await dialog(black).getByRole('button', { name: 'Resign', exact: true }).click()
+  await Promise.all(
+    [black, white].map((page) =>
+      expect(status(page)).toHaveText('Game over: White wins by resignation'),
+    ),
+  )
 })

@@ -1,14 +1,15 @@
 <script lang="ts">
-  import type { Color } from '@tenuki/engine'
-  import type { GameView } from '@tenuki/protocol'
+  import type { Color, Point } from '@tenuki/engine'
+  import type { Action, GameView, Reason } from '@tenuki/protocol'
   import Board from '../board/Board.svelte'
+  import ConfirmDialog from '../ConfirmDialog.svelte'
   import { gameLink } from '../route.ts'
+  import { names, opponent, resultText } from '../text.ts'
   import { buttonStyle } from '../ui.ts'
-  import { joinGame, watchGame, type Failure } from './client.ts'
+  import { joinGame, watchGame, type Failure, type Watch } from './client.ts'
 
   let { gameId }: { gameId: string } = $props()
 
-  const names: Record<Color, string> = { black: 'Black', white: 'White' }
   const failures: Record<Failure, string> = {
     full: 'This game is full',
     gone: 'This game no longer exists',
@@ -16,10 +17,19 @@
     forbidden: 'Could not reach the game',
     unreachable: 'Could not reach the game',
   }
+  // Refusals without an entry here are silent.
+  const explanations: Partial<Record<Reason, string>> = {
+    'not-your-turn': 'It is not your turn',
+    suicide: 'Suicide is not allowed',
+    ko: 'Ko: you cannot retake yet',
+  }
 
   let failure = $state<Failure | null>(null)
   let seat = $state<Color | null>(null)
   let view = $state.raw<GameView | null>(null)
+  let watch = $state.raw<Watch | null>(null)
+  let message = $state('')
+  let confirmingResign = $state(false)
 
   // Take the seat, then follow the game. The server decides everything; this only shows it.
   $effect(() => {
@@ -31,15 +41,20 @@
         failure = joined.reason
         return
       }
-      const watch = watchGame(gameId, {
+      const watching = watchGame(gameId, {
         onSeated: (mine, current) => {
           seat = mine
           view = current
         },
-        onView: (current) => (view = current),
+        // The message goes at the next accepted action, by either guest.
+        onView: (current) => {
+          view = current
+          message = ''
+        },
         onRefused: () => (failure = 'gone'),
       })
-      close = watch.close
+      watch = watching
+      close = watching.close
     })
     return () => {
       cancelled = true
@@ -47,12 +62,31 @@
     }
   })
 
-  const canAct = $derived(view?.phase === 'playing' && view.currentPlayer === seat)
+  /** Asks the server. Whatever it accepts arrives as a view; a refusal comes back here. */
+  async function send(action: Action) {
+    if (view?.phase !== 'playing') return
+    const ack = await watch?.act(action)
+    if (!ack || ack.ok) return
+    if (ack.reason === 'gone') failure = 'gone'
+    else message = explanations[ack.reason] ?? message
+  }
+
+  const play = (point: Point) => send({ type: 'play', point })
+
+  function resignConfirmed() {
+    confirmingResign = false
+    void send({ type: 'resign' })
+  }
+
+  const playing = $derived(view?.phase === 'playing')
+  // Only the guest whose turn it is can pass or resign. The server checks this again.
+  const myTurn = $derived(playing && view?.currentPlayer === seat)
   const status = $derived.by(() => {
     if (!view) return ''
-    if (view.phase === 'waiting') return 'Waiting for an opponent'
-    if (view.phase === 'playing') return `${names[view.currentPlayer]}'s turn`
-    return 'Game over'
+    if (view.result) return resultText(view.result)
+    return view.phase === 'waiting'
+      ? 'Waiting for an opponent'
+      : `${names[view.currentPlayer]}'s turn`
   })
 </script>
 
@@ -64,6 +98,10 @@
       {status}
     </p>
     <p class="text-sm text-stone-600" data-testid="seat">You are {names[seat]}</p>
+    <div class="flex gap-6 text-sm text-stone-600">
+      <p data-testid="captures-black">Black has captured {view.captures.black}</p>
+      <p data-testid="captures-white">White has captured {view.captures.white}</p>
+    </div>
     {#if view.phase === 'waiting'}
       <label class="flex w-full max-w-lg flex-col gap-1 text-sm text-stone-600">
         Send this link to your opponent
@@ -76,10 +114,39 @@
         />
       </label>
     {/if}
-    <Board game={view} disabled={!canAct} onplay={() => {}} />
+    <!-- Open while the game is in progress, so that a move out of turn reaches the server and is explained. -->
+    <Board game={view} disabled={!playing} onplay={play} />
+    <!-- Keeps its height when empty, so the board does not move. -->
+    <p class="h-5 text-sm text-red-700" data-testid="message" aria-live="polite">{message}</p>
     <div class="flex gap-3">
-      <button type="button" class={buttonStyle} disabled={!canAct}>Pass</button>
-      <button type="button" class={buttonStyle} disabled={!canAct}>Resign</button>
+      <button
+        type="button"
+        class={buttonStyle}
+        disabled={!myTurn}
+        onclick={() => send({ type: 'pass' })}
+      >
+        Pass
+      </button>
+      <button
+        type="button"
+        class={buttonStyle}
+        disabled={!myTurn}
+        onclick={() => (confirmingResign = true)}
+      >
+        Resign
+      </button>
     </div>
   {/if}
 </main>
+
+<ConfirmDialog
+  show={confirmingResign}
+  title="Resign this game?"
+  message="{seat ? names[seat] : ''} resigns and {seat
+    ? names[opponent(seat)]
+    : ''} wins. Are you sure?"
+  confirmLabel="Resign"
+  cancelLabel="Keep playing"
+  onconfirm={resignConfirmed}
+  oncancel={() => (confirmingResign = false)}
+/>

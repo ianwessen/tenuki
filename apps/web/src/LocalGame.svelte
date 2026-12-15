@@ -1,20 +1,11 @@
 <script lang="ts">
-  import {
-    applyMove,
-    createGame,
-    passTurn,
-    resign,
-    type Color,
-    type Point,
-    type Refusal,
-  } from '@tenuki/engine'
+  import { applyMove, createGame, passTurn, resign, type Point, type Refusal } from '@tenuki/engine'
   import Board from './board/Board.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
   import { createGame as createOnlineGame } from './online/client.ts'
+  import { names, opponent, resultText } from './text.ts'
   import { buttonStyle } from './ui.ts'
 
-  const names: Record<Color, string> = { black: 'Black', white: 'White' }
-  const opponent = (color: Color): Color => (color === 'black' ? 'white' : 'black')
   // Refusals without an entry here are silent.
   const explanations: Partial<Record<Refusal, string>> = {
     suicide: 'Suicide is not allowed',
@@ -25,11 +16,9 @@
   let message = $state('')
 
   const over = $derived(game.result !== null)
-  const status = $derived.by(() => {
-    if (!game.result) return `${names[game.currentPlayer]}'s turn`
-    if (game.result.by === 'passes') return 'Game over: both players passed'
-    return `Game over: ${names[game.result.winner]} wins by resignation`
-  })
+  const status = $derived(
+    game.result ? resultText(game.result) : `${names[game.currentPlayer]}'s turn`,
+  )
 
   function update(next: typeof game) {
     game = next

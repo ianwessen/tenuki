@@ -1,4 +1,11 @@
-import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test'
+import {
+  expect,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test'
+import { io } from 'socket.io-client'
 
 export const point = (page: Page, col: number, row: number) =>
   page.getByRole('button', { name: `Intersection ${col}, ${row}`, exact: true })
@@ -42,4 +49,39 @@ export const advanceClock = (request: APIRequestContext, ms: number) =>
 export async function newGuest(browser: Browser) {
   const context = await browser.newContext()
   return { context, page: await context.newPage() }
+}
+
+/** Plays moves written as in the specs, each by the guest of that colour, for example "B(1,0) W(1,1)". */
+export async function playAs(pages: { B: Page; W: Page }, moves: string) {
+  const both = [pages.B, pages.W]
+  for (const text of moves.split(' ')) {
+    const [, color, col, row] = /^([BW])\((\d),(\d)\)$/.exec(text)!
+    await Promise.all(
+      both.map((page) =>
+        expect(status(page)).toHaveText(color === 'B' ? "Black's turn" : "White's turn"),
+      ),
+    )
+    await point(pages[color as 'B' | 'W'], Number(col), Number(row)).click()
+    await Promise.all(
+      both.map((page) => expect(stone(page, Number(col), Number(row))).toBeVisible()),
+    )
+  }
+}
+
+/**
+ * Sends a message to the server as this guest, as a script could: with their real cookie, but not
+ * through the app. Answers with what the server acknowledges.
+ */
+export async function sendAsGuest(context: BrowserContext, event: string, payload: unknown) {
+  const cookie = (await context.cookies(SERVER_URL)).map((c) => `${c.name}=${c.value}`).join('; ')
+  const socket = io(SERVER_URL, {
+    transports: ['websocket'],
+    reconnection: false,
+    extraHeaders: { origin: WEB_URL, cookie },
+  })
+  try {
+    return await socket.timeout(5000).emitWithAck(event, payload)
+  } finally {
+    socket.close()
+  }
 }
