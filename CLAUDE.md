@@ -84,7 +84,8 @@ For all JavaScript and TypeScript.
 On a fresh clone, run `npx playwright install chromium` once.
 
 ## Phases
-POC -> Primitive -> MVP -> Feature Sets. Current: Primitive reviewed. MVP, first slice (guest play) specified, not built.
+POC -> Primitive -> MVP -> Feature Sets. Current: Primitive reviewed. MVP, first slice (guest play) built, not yet reviewed.
 
 ## Next steps, in order
-1. Build guest play, test first, following `docs/plans/20261214__plan__guest-play.md` (Locked).
+1. Review the guest play build, with `docs/runbooks/debug-guest-play.runbook.md` as the map.
+2. Settle the email service (HANDOFF open question 1), then write the accounts spec and plan.
