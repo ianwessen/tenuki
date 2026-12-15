@@ -9,6 +9,8 @@
     type Refusal,
   } from '@tenuki/engine'
   import Board from './board/Board.svelte'
+  import { createGame as createOnlineGame } from './online/client.ts'
+  import { buttonStyle } from './ui.ts'
 
   const names: Record<Color, string> = { black: 'Black', white: 'White' }
   // Refusals without an entry here are silent.
@@ -16,8 +18,6 @@
     suicide: 'Suicide is not allowed',
     ko: 'Ko: you cannot retake yet',
   }
-  const buttonStyle =
-    'cursor-pointer rounded-md border border-stone-400 bg-white px-5 py-2 font-medium text-stone-800 hover:bg-stone-200 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white'
 
   let game = $state.raw(createGame())
   let message = $state('')
@@ -42,6 +42,14 @@
 
   function confirmResign() {
     if (confirm(`${names[game.currentPlayer]} resigns. Are you sure?`)) update(resign(game))
+  }
+
+  let startError = $state('')
+
+  async function playOnline() {
+    const created = await createOnlineGame()
+    if (created.ok) location.hash = `#/game/${created.gameId}`
+    else startError = 'Could not start a game'
   }
 
   function newGame() {
@@ -74,4 +82,6 @@
     </button>
     <button type="button" class={buttonStyle} onclick={newGame}>New game</button>
   </div>
+  <button type="button" class={buttonStyle} onclick={playOnline}>Play a friend online</button>
+  <p class="h-5 text-sm text-red-700" data-testid="start-error" aria-live="polite">{startError}</p>
 </main>
