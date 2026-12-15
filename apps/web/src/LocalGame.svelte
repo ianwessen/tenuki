@@ -57,9 +57,16 @@
     else startError = 'Could not start a game'
   }
 
+  let confirmingNewGame = $state(false)
+
   function newGame() {
     const inProgress = !over && game.moveCount > 0
-    if (inProgress && !confirm('Abandon this game and start a new one?')) return
+    if (inProgress) confirmingNewGame = true
+    else update(createGame())
+  }
+
+  function newGameConfirmed() {
+    confirmingNewGame = false
     update(createGame())
   }
 </script>
@@ -106,4 +113,14 @@
   cancelLabel="Keep playing"
   onconfirm={resignConfirmed}
   oncancel={() => (confirmingResign = false)}
+/>
+
+<ConfirmDialog
+  show={confirmingNewGame}
+  title="Start a new game?"
+  message="This game is still in progress. Starting a new one abandons it."
+  confirmLabel="Abandon game"
+  cancelLabel="Keep playing"
+  onconfirm={newGameConfirmed}
+  oncancel={() => (confirmingNewGame = false)}
 />

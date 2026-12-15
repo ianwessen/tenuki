@@ -8,10 +8,6 @@ const captures = (page: Page, color: 'Black' | 'White') =>
   page.getByTestId(`captures-${color.toLowerCase()}`)
 const message = (page: Page) => page.getByTestId('message')
 
-/** Answers the next confirm dialog. */
-const answer = (page: Page, yes: boolean) =>
-  page.once('dialog', (dialog) => (yes ? dialog.accept() : dialog.dismiss()))
-
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
@@ -100,8 +96,9 @@ test('Starting again', async ({ page }) => {
   await play(page, 'B(0,1) W(0,0) B(1,0)')
   await button(page, 'Pass').click()
   await button(page, 'Pass').click()
-  // No dialog handler: a finished game must not ask, or this click would be cancelled.
+  // A finished game must not ask.
   await button(page, 'New game').click()
+  await expect(dialog(page)).toHaveCount(0)
   await expect(stones(page)).toHaveCount(0)
   await expect(captures(page, 'Black')).toHaveText('Black has captured 0')
   await expect(captures(page, 'White')).toHaveText('White has captured 0')
@@ -110,10 +107,14 @@ test('Starting again', async ({ page }) => {
 
 test('Abandoning a game in progress', async ({ page }) => {
   await play(page, 'B(3,3)')
-  answer(page, false)
   await button(page, 'New game').click()
+  await expect(dialog(page)).toContainText('abandons it')
+  await dialog(page).getByRole('button', { name: 'Keep playing', exact: true }).click()
+  await expect(dialog(page)).toHaveCount(0)
   await expect(stones(page)).toHaveCount(1)
-  answer(page, true)
+
   await button(page, 'New game').click()
+  await dialog(page).getByRole('button', { name: 'Abandon game', exact: true }).click()
+  await expect(dialog(page)).toHaveCount(0)
   await expect(stones(page)).toHaveCount(0)
 })
