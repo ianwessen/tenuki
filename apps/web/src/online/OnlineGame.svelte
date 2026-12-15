@@ -7,6 +7,7 @@
   import { names, opponent, resultText } from '../text.ts'
   import { buttonStyle } from '../ui.ts'
   import { joinGame, watchGame, type Failure, type Watch } from './client.ts'
+  import { startOnlineGame } from './start.ts'
 
   let { gameId }: { gameId: string } = $props()
 
@@ -30,6 +31,7 @@
   let watch = $state.raw<Watch | null>(null)
   let message = $state('')
   let confirmingResign = $state(false)
+  let confirmingLeave = $state(false)
 
   // Take the seat, then follow the game. The server decides everything; this only shows it.
   $effect(() => {
@@ -76,6 +78,17 @@
   function resignConfirmed() {
     confirmingResign = false
     void send({ type: 'resign' })
+  }
+
+  /** Goes to a new game. The old one stays where it is, for the other guest and for coming back. */
+  async function startAnother() {
+    confirmingLeave = false
+    message = await startOnlineGame()
+  }
+
+  function newGame() {
+    if (playing) confirmingLeave = true
+    else void startAnother()
   }
 
   const playing = $derived(view?.phase === 'playing')
@@ -135,6 +148,7 @@
       >
         Resign
       </button>
+      <button type="button" class={buttonStyle} onclick={newGame}>New game</button>
     </div>
   {/if}
 </main>
@@ -149,4 +163,14 @@
   cancelLabel="Keep playing"
   onconfirm={resignConfirmed}
   oncancel={() => (confirmingResign = false)}
+/>
+
+<ConfirmDialog
+  show={confirmingLeave}
+  title="Leave this game?"
+  message="The game is still in progress. You can come back to it with its link, and your opponent can keep playing."
+  confirmLabel="Leave game"
+  cancelLabel="Stay"
+  onconfirm={startAnother}
+  oncancel={() => (confirmingLeave = false)}
 />

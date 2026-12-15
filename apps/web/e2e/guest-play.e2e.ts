@@ -3,12 +3,17 @@
 // must stay in this file: Playwright runs the tests of one file in order, on one worker.
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import {
+  advanceClock,
   button,
+  connectFrom,
+  cookieOf,
   dialog,
+  fillServerWithGames,
   newGuest,
   playAs,
   point,
   resetServer,
+  SERVER_URL,
   sendAsGuest,
   status,
   stone,
@@ -21,6 +26,9 @@ const inviteLink = (page: Page) => page.getByTestId('invite-link')
 const message = (page: Page) => page.getByTestId('message')
 const captures = (page: Page, color: 'Black' | 'White') =>
   page.getByTestId(`captures-${color.toLowerCase()}`)
+const startError = (page: Page) => page.getByTestId('start-error')
+const MINUTE = 60 * 1000
+const HOUR = 60 * MINUTE
 const gameIdOf = (link: string) => link.split('/').pop()!
 
 const open: BrowserContext[] = []
@@ -248,4 +256,86 @@ test('Catching up after a disconnection', async ({ browser }) => {
   // The app reconnects by itself, which can take several seconds.
   await expect(stone(white, 4, 4)).toBeVisible({ timeout: 20_000 })
   await expect(status(white)).toHaveText("White's turn")
+})
+
+test('An ended game is kept for one hour', async ({ browser, request }) => {
+  const { black, white } = await gameInProgress(browser)
+  await point(black, 4, 4).click()
+  await expect(stone(white, 4, 4)).toBeVisible()
+  await button(white, 'Resign').click()
+  await dialog(white).getByRole('button', { name: 'Resign', exact: true }).click()
+  await expect(status(black)).toHaveText('Game over: Black wins by resignation')
+
+  await advanceClock(request, 59 * MINUTE)
+  await black.reload()
+  await expect(status(black)).toHaveText('Game over: Black wins by resignation')
+  await expect(stone(black, 4, 4)).toBeVisible()
+
+  await advanceClock(request, 2 * MINUTE)
+  await black.reload()
+  await expect(black.getByText('This game no longer exists')).toBeVisible()
+})
+
+test('An abandoned game is dropped after a day', async ({ browser, request }) => {
+  const { black } = await gameInProgress(browser)
+  await advanceClock(request, 24 * HOUR)
+  await black.reload()
+  await expect(black.getByText('This game no longer exists')).toBeVisible()
+})
+
+test('The server is busy', async ({ browser, request }) => {
+  const first = await guest(browser)
+  const link = await startGame(first)
+  await fillServerWithGames(request, 99) // with the first game, 100 exist
+
+  const late = await guest(browser)
+  await late.goto('/')
+  await button(late, 'Play a friend online').click()
+  await expect(startError(late)).toHaveText('Too many games right now, try again later')
+
+  // The games that exist carry on.
+  const friend = await guest(browser)
+  await friend.goto(link)
+  await expect(status(friend)).toHaveText("Black's turn")
+})
+
+test('An action from another site is refused', async ({ browser, request }) => {
+  const { black, white, link } = await gameInProgress(browser)
+  const foreign = 'https://evil.test'
+
+  // Black's real cookie, from a page on another site. The same cookie from the real site is fine.
+  expect(await connectFrom(black.context(), foreign)).toBe('refused')
+  expect(await connectFrom(black.context(), 'http://localhost:4173')).toBe('accepted')
+
+  const response = await request.post(`${SERVER_URL}/games/${gameIdOf(link)}/join`, {
+    headers: { origin: foreign, cookie: await cookieOf(black.context()) },
+  })
+  expect(response.status()).toBe(403)
+
+  await Promise.all(
+    [black, white].map(async (page) => {
+      await expect(stones(page)).toHaveCount(0)
+      await expect(status(page)).toHaveText("Black's turn")
+    }),
+  )
+})
+
+test('Leaving a game in progress', async ({ browser }) => {
+  const { black, white, link } = await gameInProgress(browser)
+
+  await button(black, 'New game').click()
+  await expect(dialog(black)).toContainText('You can come back to it with its link')
+  await dialog(black).getByRole('button', { name: 'Stay', exact: true }).click()
+  await expect(dialog(black)).toHaveCount(0)
+  await expect(status(black)).toHaveText("Black's turn")
+
+  await button(black, 'New game').click()
+  await dialog(black).getByRole('button', { name: 'Leave game', exact: true }).click()
+  await expect(status(black)).toHaveText('Waiting for an opponent')
+  await expect(seat(black)).toHaveText('You are Black')
+  expect(await inviteLink(black).inputValue()).not.toBe(link)
+
+  // The first game goes on for the other guest.
+  await expect(status(white)).toHaveText("Black's turn")
+  await expect(point(white, 4, 4)).toBeVisible()
 })

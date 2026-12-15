@@ -69,16 +69,51 @@ export async function playAs(pages: { B: Page; W: Page }, moves: string) {
   }
 }
 
+/** The `Cookie` header this guest's browser sends to the server. */
+export async function cookieOf(context: BrowserContext): Promise<string> {
+  return (await context.cookies(SERVER_URL)).map((c) => `${c.name}=${c.value}`).join('; ')
+}
+
+/**
+ * Tries to open a live connection as this guest, with their real cookie, from a page on `origin`.
+ * Answers whether the server accepted it.
+ */
+export async function connectFrom(
+  context: BrowserContext,
+  origin: string,
+): Promise<'accepted' | 'refused'> {
+  const socket = io(SERVER_URL, {
+    transports: ['websocket'],
+    reconnection: false,
+    extraHeaders: { origin, cookie: await cookieOf(context) },
+  })
+  try {
+    return await new Promise((resolve) => {
+      socket.once('connect', () => resolve('accepted'))
+      socket.once('connect_error', () => resolve('refused'))
+    })
+  } finally {
+    socket.close()
+  }
+}
+
+/** Starts this many games on the server, as one guest. */
+export async function fillServerWithGames(request: APIRequestContext, count: number) {
+  const responses = await Promise.all(
+    Array.from({ length: count }, () => request.post(`${SERVER_URL}/games`, fromWeb)),
+  )
+  responses.forEach((response) => expect(response.status()).toBe(201))
+}
+
 /**
  * Sends a message to the server as this guest, as a script could: with their real cookie, but not
  * through the app. Answers with what the server acknowledges.
  */
 export async function sendAsGuest(context: BrowserContext, event: string, payload: unknown) {
-  const cookie = (await context.cookies(SERVER_URL)).map((c) => `${c.name}=${c.value}`).join('; ')
   const socket = io(SERVER_URL, {
     transports: ['websocket'],
     reconnection: false,
-    extraHeaders: { origin: WEB_URL, cookie },
+    extraHeaders: { origin: WEB_URL, cookie: await cookieOf(context) },
   })
   try {
     return await socket.timeout(5000).emitWithAck(event, payload)

@@ -2,7 +2,7 @@
   import { applyMove, createGame, passTurn, resign, type Point, type Refusal } from '@tenuki/engine'
   import Board from './board/Board.svelte'
   import ConfirmDialog from './ConfirmDialog.svelte'
-  import { createGame as createOnlineGame } from './online/client.ts'
+  import { startOnlineGame } from './online/start.ts'
   import { names, opponent, resultText } from './text.ts'
   import { buttonStyle } from './ui.ts'
 
@@ -41,9 +41,7 @@
   let startError = $state('')
 
   async function playOnline() {
-    const created = await createOnlineGame()
-    if (created.ok) location.hash = `#/game/${created.gameId}`
-    else startError = 'Could not start a game'
+    startError = await startOnlineGame()
   }
 
   let confirmingNewGame = $state(false)
