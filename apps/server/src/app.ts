@@ -137,6 +137,7 @@ export function createApp(config: Config) {
   })
 
   return {
+    app,
     store,
     /** Starts listening and answers with the base URL. Port 0 picks a free port. */
     listen: (port: number) =>

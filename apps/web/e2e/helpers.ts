@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test'
 
 export const point = (page: Page, col: number, row: number) =>
   page.getByRole('button', { name: `Intersection ${col}, ${row}`, exact: true })
@@ -19,4 +19,26 @@ export async function play(page: Page, moves: string) {
     await point(page, Number(col), Number(row)).click()
     await expect(stone(page, Number(col), Number(row))).toBeVisible()
   }
+}
+
+// Guest play. The two seats are two browser contexts, so each has its own cookie.
+
+export const WEB_URL = 'http://localhost:4173'
+export const SERVER_URL = 'http://localhost:3001'
+
+// The server only answers requests that come from the web app's own origin.
+const fromWeb = { headers: { origin: WEB_URL } }
+
+/** Empties the server and puts its clock back. */
+export const resetServer = (request: APIRequestContext) =>
+  request.post(`${SERVER_URL}/__test/reset`, fromWeb)
+
+/** Moves the server's clock forward. */
+export const advanceClock = (request: APIRequestContext, ms: number) =>
+  request.post(`${SERVER_URL}/__test/advance?ms=${ms}`, fromWeb)
+
+/** A guest: a browser of their own, with their own cookies. */
+export async function newGuest(browser: Browser) {
+  const context = await browser.newContext()
+  return { context, page: await context.newPage() }
 }
