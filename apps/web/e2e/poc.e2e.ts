@@ -55,3 +55,16 @@ test('Passing gives up the turn', async ({ page }) => {
   await expect(stones(page)).toHaveCount(0)
   await expect(status(page)).toHaveText("White's turn")
 })
+
+test('The board marks its star points', async ({ page }) => {
+  const stars = page.locator('[data-star]')
+  await expect(stars).toHaveCount(5)
+  const at = async () =>
+    (await stars.evaluateAll((els) => els.map((el) => el.getAttribute('data-star')))).toSorted()
+  expect(await at()).toEqual(['2,2', '2,6', '4,4', '6,2', '6,6'])
+
+  // A point holding a stone shows the stone alone.
+  await point(page, 4, 4).click()
+  await expect(stone(page, 4, 4)).toBeVisible()
+  expect(await at()).toEqual(['2,2', '2,6', '6,2', '6,6'])
+})

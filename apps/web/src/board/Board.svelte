@@ -17,6 +17,12 @@
 
   let hovered = $state<Point | null>(null)
 
+  // The points on the third line from the edges nearest each corner, and the centre.
+  const starPoints: Point[] = [
+    ...[2, BOARD_SIZE - 3].flatMap((col) => [2, BOARD_SIZE - 3].map((row) => ({ col, row }))),
+    { col: (BOARD_SIZE - 1) / 2, row: (BOARD_SIZE - 1) / 2 },
+  ]
+
   const indexes = Array.from({ length: BOARD_SIZE }, (_, i) => i)
   // The centre of a cell: lines run through these, so there is a half-cell margin all round.
   const at = (index: number) => index + 0.5
@@ -55,6 +61,19 @@
       x1={at(i)}
       x2={at(i)}
     />
+  {/each}
+
+  <!-- A point with a stone on it shows the stone alone. -->
+  {#each starPoints as star (`${star.col},${star.row}`)}
+    {#if game.board[star.row]?.[star.col] === 'empty'}
+      <circle
+        data-star="{star.col},{star.row}"
+        class="fill-stone-700"
+        cx={at(star.col)}
+        cy={at(star.row)}
+        r="0.08"
+      />
+    {/if}
   {/each}
 
   {#each game.board as line, row (row)}
