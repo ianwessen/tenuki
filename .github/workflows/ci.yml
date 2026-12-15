@@ -15,6 +15,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Spec index is up to date
+        # The index carries the date it was generated; only a change in its content is a failure.
+        run: |
+          npm run specs:index
+          git diff --exit-code -I'^_Generated: ' docs/INDEX.md
       - run: npm run lint
       - run: npm run check
       - run: npm test
