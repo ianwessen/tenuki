@@ -1,6 +1,6 @@
 # Accounts Spec — Who You Are on Tenuki
 
-_Version: 0.1 | Status: Draft | Last updated: 2026-12-14_
+_Version: 0.1 | Status: Locked | Last updated: 2026-12-14_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 _Builds on: [guest-play.spec.md](./guest-play.spec.md)_
 
@@ -32,7 +32,7 @@ sign-in, signing out of every browser at once, blocking or reporting other playe
 Behavior from the guest play spec still applies to guests.
 
 ## 4. Assumptions
-Stated here, to be confirmed before this spec is locked.
+Confirmed on 2026-12-14 for this stage.
 1. This slice is about identity only. Saving games, and a history of them, is the next slice.
 2. A player can sign in with either their email address or their username, and their password. The
    accounts ADR says sign-in is by email and also that players sign in with their username, so this
@@ -262,4 +262,4 @@ passes. The emails an account sends can be read by the tests.
 - ? Whether a guest can later claim the games they played before they made an account.
 
 ## Changelog
-- 0.1: first draft.
+- 0.1: first draft. Assumptions confirmed and the spec locked.

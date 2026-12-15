@@ -47,5 +47,11 @@
 - Dependencies approved for guest play: zod, express, cors, socket.io, socket.io-client, @types/express,
   @types/cors.
 
+## Decided 2026-12-14 (accounts)
+- Accounts spec: locked (v0.1), with its assumptions as drafted: sign in with email or username; seats
+  belong to the account; a guest game stays a guest game when you sign in; no account existence is ever
+  revealed; the numbers for usernames, passwords, link lifetimes, attempt limits and 30 days signed in.
+- Account deletion is deferred, and will be a soft delete.
+
 ## Not written yet
 Other domain docs, any feature spec.
