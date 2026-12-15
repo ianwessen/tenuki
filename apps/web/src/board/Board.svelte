@@ -5,7 +5,12 @@
     game,
     disabled = false,
     onplay,
-  }: { game: GameState; disabled?: boolean; onplay: (point: Point) => void } = $props()
+  }: {
+    // Only what the board draws, so an online game's view can feed it too.
+    game: Pick<GameState, 'board' | 'currentPlayer'>
+    disabled?: boolean
+    onplay: (point: Point) => void
+  } = $props()
 
   let hovered = $state<Point | null>(null)
 
