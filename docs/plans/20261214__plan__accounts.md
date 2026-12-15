@@ -209,8 +209,7 @@ dependency for Postgres.
 - **Option names and defaults.** The compiler and the tests settle them in step 5. A wrong name for
   a lifetime would silently leave a default, so each lifetime has a test.
 - **The `#` in links.** The reset and confirmation links return to a hash-routed app. See Interface.
-- **A cap on what we guess about Better Auth.** The library has had many advisories in 2026 (accounts
-  ADR). It is kept up to date, and only one module touches it.
+- **Better Auth's security record.** The library has had many advisories in 2026 (accounts ADR). It is kept up to date, and only one module touches it.
 - **One server process.** Failures are in the database, so they survive a restart, but the games do
   not. Guest play already says so.
 - **A signed-in player who is also a guest in the same game** is allowed, and can hold both seats in
