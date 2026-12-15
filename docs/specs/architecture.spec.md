@@ -1,6 +1,6 @@
 # Architecture Spec — Tenuki
 
-_Version: 0.10 | Status: Locked | Last updated: 2026-12-10_
+_Version: 0.11 | Status: Locked | Last updated: 2026-12-14_
 
 ## 1. Purpose
 High-level architecture, repository structure, toolchain and development philosophy for an app to
@@ -78,7 +78,7 @@ Feature specs sit next to the components they describe. All other documents are 
 | Real-time | Socket.io | Game play first; chat later |
 | Session layer | Effect, as needed | Revisit at Primitive |
 | Auth | Better Auth for accounts; cookie token for guests | See the accounts and guest play ADRs; Socket.io connections check Origin and identity |
-| Validation | Open (was Zod) | |
+| Validation | Zod | Schemas for packages/protocol; migrate if Effect is adopted more broadly |
 | Database | SQLite local, PostgreSQL assumed for production | |
 | ORM | Drizzle | |
 | Tests | Vitest, Playwright | Supertest added when needed; BDD tool open |
@@ -95,11 +95,11 @@ first with the board as `<go-board>`: state in, events out. Deferred.
 
 ## 11. Open questions
 - ? Email service for account verification and password reset
-- ? Schema library for packages/protocol
 - ? BDD tooling
 - ? Hosting and production database
 
 ## Changelog
+- 0.11: Zod chosen for validation in packages/protocol.
 - 0.10: guest play and accounts settled by ADR; MVP no longer requires accounts to play.
 - 0.9: Playwright added at the Primitive phase.
 - 0.8: documents moved to docs/, except specs that sit next to their components.

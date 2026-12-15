@@ -9,10 +9,11 @@ The POC is built: `apps/web` and `packages/engine`.
    and `docs/adr/20261209__adr__esm-with-ts-import-extensions.md` (Accepted),
    `docs/adr/20261210__adr__guest-play.md` (Accepted)
    and `docs/adr/20261210__adr__accounts-with-better-auth.md` (Accepted)
-3. `docs/specs/architecture.spec.md` (v0.10, Locked)
+3. `docs/specs/architecture.spec.md` (v0.11, Locked)
 4. `apps/web/src/board/poc.spec.md` (v0.5, Locked)
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
-6. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
+6. `docs/specs/guest-play.spec.md` (v0.1, Locked)
+7. `docs/HANDOFF.md`: how these files were assembled, open questions, unapproved proposals
 
 If documents disagree: an Accepted ADR beats the architecture spec, which beats older chat-era wording.
 Raise the conflict instead of picking silently.
@@ -83,7 +84,7 @@ For all JavaScript and TypeScript.
 On a fresh clone, run `npx playwright install chromium` once.
 
 ## Phases
-POC -> Primitive -> MVP -> Feature Sets. Current: Primitive built, not yet reviewed.
+POC -> Primitive -> MVP -> Feature Sets. Current: Primitive reviewed. MVP, first slice (guest play) specified, not built.
 
 ## Next steps, in order
-1. Review the Primitive build.
+1. Build guest play, test first, following `docs/plans/20261214__plan__guest-play.md` (Locked).

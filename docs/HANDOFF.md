@@ -12,10 +12,9 @@
 
 ## Open questions
 1. Email service for account verification and password reset.
-2. Schema library for packages/protocol. v0.3 listed Zod; reopened in December (Effect Schema is a candidate).
-3. Foldkit / Effect UI as a frontend experiment.
-4. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
-5. Hosting and production database.
+2. Foldkit / Effect UI as a frontend experiment.
+3. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
+4. Hosting and production database.
 
 ## Proposed by Claude, not approved
 - Domain errors returned by the engine as values, not thrown.
@@ -37,6 +36,14 @@
 ## Decided 2026-12-10
 - ADR on guest play without accounts: accepted.
 - ADR on accounts with Better Auth: accepted.
+
+## Decided 2026-12-14
+- Guest play spec: locked (v0.1). Its assumptions hold for this stage only; a lobby is expected later.
+- Schema library for packages/protocol: Zod. Effect Schema was the alternative.
+- Guest play plan: locked. The local game stays at `/`; online games are at `#/game/<id>`; the guest cookie
+  lasts 7 days; a test-only server entry (`apps/server/e2e/server.ts`) gives e2e a clock and a reset.
+- Dependencies approved for guest play: zod, express, cors, socket.io, socket.io-client, @types/express,
+  @types/cors.
 
 ## Not written yet
 Other domain docs, any feature spec.
