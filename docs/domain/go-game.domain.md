@@ -1,6 +1,6 @@
 # Go
 
-_Version: 0.1 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.2 | Status: Locked | Last updated: 2026-12-14_
 
 Go (Japanese *igo*, Chinese *weiqi*, Korean *baduk*) is a two-player board game in which each player
 tries to secure more of the board than the other.
@@ -11,6 +11,10 @@ Rulesets differ in places. Where they do, this document takes the **Japanese rul
 - **Board:** a square grid of lines. Play happens on the **intersections** (also called **points**),
   not in the squares. 19x19 is standard; 13x13 and 9x9 are common for shorter games.
 - **Stones:** black for one player, white for the other.
+- **Star points** (hoshi): small dots marked on certain intersections to help the eye find its way
+  about the board. They change nothing about play, though handicap stones are placed on them. A 9x9
+  board has five: the four points on the third line from the edges nearest each corner, and the
+  centre point (tengen).
 
 ## Play
 1. The board starts empty, except in a handicap game.

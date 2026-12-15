@@ -1,6 +1,6 @@
 # POC Spec — Go Board Render & Stone Placement
 
-_Version: 0.5 | Status: Locked | Last updated: 2026-12-09_
+_Version: 0.6 | Status: Locked | Last updated: 2026-12-14_
 _Parent: [architecture.spec.md](/docs/specs/architecture.spec.md)_
 
 ## 1. Purpose
@@ -20,6 +20,8 @@ Terms are defined in [go-game.domain.md](/docs/domain/go-game.domain.md).
 - Scenarios name an intersection as (column, row), counted from 0 at the top left. The player sees no
   coordinate labels.
 - Stones are plain flat circles.
+- The board marks its star points, defined in the domain document, with small dots. They are only a
+  guide: they cannot be clicked, and a point holding a stone shows the stone alone.
 
 ## 4. Acceptance criteria
 1. **Board renders** — an empty 9x9 board is visible on load.
@@ -31,6 +33,7 @@ Terms are defined in [go-game.domain.md](/docs/domain/go-game.domain.md).
 7. **Hover preview** — hovering an empty intersection shows a faint stone of the current color.
 8. **Consistency** — the board always shows exactly the stones that have been placed.
 9. **Pass** — a player can pass, which places no stone and gives the turn to the other player.
+10. **Star points** — the board marks its five star points, and no other intersection.
 
 ## 5. BDD scenarios
 ```gherkin
@@ -81,6 +84,13 @@ Feature: Go Board Render
     When I hover over intersection (3, 3)
     Then no faint stone should appear
 
+  Scenario: The board marks its star points
+    Given the application has loaded
+    Then I should see star points at (2, 2), (6, 2), (2, 6), (6, 6) and (4, 4)
+    And I should see no other star points
+    When I place a stone at (4, 4)
+    Then I should see star points at (2, 2), (6, 2), (2, 6) and (6, 6) only
+
   Scenario: Passing gives up the turn
     Given the application has loaded
     And it is black's turn
@@ -90,4 +100,4 @@ Feature: Go Board Render
 ```
 
 ## 6. Success criteria
-All 8 scenarios pass. Checking them by hand is acceptable for the POC.
+All 9 scenarios pass. Checking them by hand is acceptable for the POC.

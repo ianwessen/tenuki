@@ -8,8 +8,8 @@ _Generated: 2026-12-15_
 | | Count |
 |---|---|
 | Total documents | 14 |
-| Acceptance criteria | 52 |
-| BDD scenarios | 40 |
+| Acceptance criteria | 53 |
+| BDD scenarios | 41 |
 | Open questions | 7 |
 
 ## 📋 Specs
@@ -17,7 +17,7 @@ _Generated: 2026-12-15_
 _Living behavior contracts — always current_
 
 - **[POC Spec — Go Board Render & Stone Placement](/apps/web/src/board/poc.spec.md)**  
-_🟢 Locked · v0.5 · 9 criteria · 8 scenarios_
+_🟢 Locked · v0.6 · 10 criteria · 9 scenarios_
 - **[Primitive Spec — A Playable Game](/apps/web/src/primitive.spec.md)**  
 _🟢 Locked · v0.1 · 9 criteria · 11 scenarios_
 - **[Architecture Spec — Tenuki](/docs/specs/architecture.spec.md)**  
@@ -43,7 +43,7 @@ _2026-12-14_
 _Platonic definitions — independent of the application_
 
 - **[Go](/docs/domain/go-game.domain.md)**  
-_🟢 Locked · v0.1_
+_🟢 Locked · v0.2_
 
 ## 🏛️ Architecture Decision Records
 
