@@ -54,7 +54,8 @@ Stated here, to be confirmed before this spec is locked.
 10. The site never reveals whether an email address has an account. Asking for a reset, creating an
     account with an address that already has one, and a failed sign-in all answer the same way
     whatever the truth is.
-11. Deleting an account is not here, and will be needed before real players arrive.
+11. Deleting an account is not handled in this slice. When it is, it will be a soft delete: the account
+    is marked as deleted and is no longer shown or signed in to, and its record is kept.
 
 ## 5. Acceptance criteria
 1. **Create an account** — with an email address, a username and a password, a person can create an
@@ -255,7 +256,8 @@ passes. The emails an account sends can be read by the tests.
 ## 8. Open questions
 - ? Which service sends the emails. It does not change this spec: the behavior is that an email
   arrives, with a link.
-- ? Deleting an account, and what becomes of its games. Needed before real players.
+- ? Soft deleting an account (decided, later): whether its username and email address stay reserved or
+  are released, and how its games are shown to opponents.
 - ? What a signed-in player sees that a guest does not, once games are saved (the next spec).
 - ? Whether a guest can later claim the games they played before they made an account.
 
