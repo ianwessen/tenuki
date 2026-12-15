@@ -4,11 +4,14 @@
   let {
     game,
     disabled = false,
+    previewing = true,
     onplay,
   }: {
     // Only what the board draws, so an online game's view can feed it too.
     game: Pick<GameState, 'board' | 'currentPlayer'>
     disabled?: boolean
+    // Whether to show a stone under the pointer. Off when the guest cannot play yet.
+    previewing?: boolean
     onplay: (point: Point) => void
   } = $props()
 
@@ -19,7 +22,9 @@
   const at = (index: number) => index + 0.5
 
   const preview = $derived(
-    !disabled && hovered && game.board[hovered.row]?.[hovered.col] === 'empty' ? hovered : null,
+    !disabled && previewing && hovered && game.board[hovered.row]?.[hovered.col] === 'empty'
+      ? hovered
+      : null,
   )
 
   function onkeydown(event: KeyboardEvent, point: Point) {

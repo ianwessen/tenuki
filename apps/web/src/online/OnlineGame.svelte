@@ -128,7 +128,7 @@
       </label>
     {/if}
     <!-- Open while the game is in progress, so that a move out of turn reaches the server and is explained. -->
-    <Board game={view} disabled={!playing} onplay={play} />
+    <Board game={view} disabled={!playing} previewing={myTurn} onplay={play} />
     <!-- Keeps its height when empty, so the board does not move. -->
     <p class="h-5 text-sm text-red-700" data-testid="message" aria-live="polite">{message}</p>
     <div class="flex gap-3">

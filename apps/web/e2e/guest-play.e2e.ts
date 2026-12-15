@@ -12,6 +12,7 @@ import {
   newGuest,
   playAs,
   point,
+  preview,
   resetServer,
   SERVER_URL,
   sendAsGuest,
@@ -338,4 +339,24 @@ test('Leaving a game in progress', async ({ browser }) => {
   // The first game goes on for the other guest.
   await expect(status(white)).toHaveText("Black's turn")
   await expect(point(white, 4, 4)).toBeVisible()
+
+  // And Black can come back to it by its link.
+  await black.goto(link)
+  await expect(seat(black)).toHaveText('You are Black')
+  await expect(status(black)).toHaveText("Black's turn")
+})
+
+test('A preview only on my turn', async ({ browser }) => {
+  const { black, white } = await gameInProgress(browser)
+
+  await point(white, 4, 4).hover()
+  await expect(preview(white)).toHaveCount(0)
+
+  await point(black, 4, 4).hover()
+  await expect(preview(black)).toHaveAttribute('data-preview', 'black')
+
+  await point(black, 4, 4).click()
+  await expect(stone(white, 4, 4)).toBeVisible()
+  await point(white, 0, 0).hover()
+  await expect(preview(white)).toHaveAttribute('data-preview', 'white')
 })
