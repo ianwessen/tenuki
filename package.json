@@ -17,7 +17,8 @@
     "check": "npm run check --workspaces",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
-    "specs:index": "node scripts/index-specs.js"
+    "specs:index": "node scripts/index-specs.js",
+    "dev:server": "npm run dev -w @tenuki/server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

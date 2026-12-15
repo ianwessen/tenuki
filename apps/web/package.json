@@ -11,7 +11,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@tenuki/engine": "*"
+    "@tenuki/engine": "*",
+    "@tenuki/protocol": "*",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
