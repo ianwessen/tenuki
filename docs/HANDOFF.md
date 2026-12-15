@@ -52,6 +52,12 @@
   belong to the account; a guest game stays a guest game when you sign in; no account existence is ever
   revealed; the numbers for usernames, passwords, link lifetimes, attempt limits and 30 days signed in.
 - Account deletion is deferred, and will be a soft delete.
+- Accounts plan: locked. SQLite through better-sqlite3 (Drizzle 0.45 has no node:sqlite driver); a
+  limiter of our own for the spec's per-account rule; the email provider stays undecided behind a
+  Mailer interface (question 1 stays open, needed before deployment); Better Auth's own
+  endpoints are not copied into packages/protocol; test-only time shifting in the test entry.
+- Dependencies approved for accounts: better-auth, drizzle-orm, better-sqlite3, @types/better-sqlite3,
+  drizzle-kit (dev).
 
 ## Not written yet
 Other domain docs, any feature spec.

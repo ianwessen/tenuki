@@ -1,6 +1,6 @@
 # Accounts Plan — Who You Are on Tenuki
 
-_Status: Draft | Date: 2026-12-14_
+_Status: Locked | Date: 2026-12-14_
 Spec: [accounts.spec.md](/docs/specs/accounts.spec.md) (v0.1, Locked)
 Decisions: [accounts ADR](/docs/adr/20261210__adr__accounts-with-better-auth.md), [guest play ADR](/docs/adr/20261210__adr__guest-play.md), [architecture.spec.md](/docs/specs/architecture.spec.md) (v0.11)
 
