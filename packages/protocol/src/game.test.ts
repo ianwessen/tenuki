@@ -13,6 +13,7 @@ const view = {
   captures: { black: 0, white: 0 },
   result: null,
   moveCount: 0,
+  players: { black: 'Guest', white: null },
 }
 
 describe('the protocol types match the engine', () => {
@@ -42,6 +43,18 @@ describe('gameView', () => {
   it('rejects an unknown phase and a resignation without a winner', () => {
     expect(gameView.safeParse({ ...view, phase: 'paused' }).success).toBe(false)
     expect(gameView.safeParse({ ...view, result: { by: 'resignation' } }).success).toBe(false)
+  })
+
+  it('names the players, with no name for a free seat', () => {
+    const both = { ...view, players: { black: 'Ana_Go', white: 'Guest' } }
+    expect(gameView.parse(both).players).toEqual({ black: 'Ana_Go', white: 'Guest' })
+    expect(gameView.parse(view).players).toEqual({ black: 'Guest', white: null })
+  })
+
+  it('rejects a view without players, and a player with an empty name', () => {
+    const without = { ...view, players: undefined }
+    expect(gameView.safeParse(without).success).toBe(false)
+    expect(gameView.safeParse({ ...view, players: { black: '', white: null } }).success).toBe(false)
   })
 
   it('carries no tokens and no ko state', () => {

@@ -1,10 +1,11 @@
 import type { Action } from '@tenuki/protocol'
 import { describe, expect, it } from 'vitest'
 import { act, join, newRoom, seatFor, view, type Room } from './room.ts'
+import { account, guest } from './who.ts'
 
-const BLACK = 'token-black'
-const WHITE = 'token-white'
-const STRANGER = 'token-stranger'
+const BLACK = guest('token-black')
+const WHITE = guest('token-white')
+const STRANGER = guest('token-stranger')
 const T0 = 1_000
 
 const waiting = (): Room => newRoom('game-1', BLACK, T0)
@@ -33,8 +34,8 @@ describe('a new room', () => {
   it('is waiting, with Black seated and White free', () => {
     const room = waiting()
     expect(view(room).phase).toBe('waiting')
-    expect(seatFor(room, BLACK)).toBe('black')
-    expect(seatFor(room, WHITE)).toBeNull()
+    expect(seatFor(room, BLACK.identities)).toBe('black')
+    expect(seatFor(room, WHITE.identities)).toBeNull()
     expect(room.seats.white).toBeNull()
   })
 })
@@ -202,6 +203,60 @@ describe('view', () => {
       captures: { black: 0, white: 0 },
       result: null,
       moveCount: 0,
+      players: { black: 'Guest', white: 'Guest' },
     })
+  })
+
+  it('names the players as typed, and has no name for a seat that is free', () => {
+    const waitingOnAna = newRoom('game-2', account('u1', 'Ana_Go'), T0)
+    expect(view(waitingOnAna).players).toEqual({ black: 'Ana_Go', white: null })
+  })
+})
+
+describe('seats held by accounts', () => {
+  const ANA = account('u1', 'Ana_Go')
+  const BO = account('u2', 'bo')
+  const anaVsGuest = (): Room => {
+    const joined = join(newRoom('game-3', ANA, T0), WHITE, T0)
+    if ('full' in joined) throw new Error('fixture: the second seat should be free')
+    return joined.room
+  }
+
+  it('seats a signed-in player under their name, and a guest under "Guest"', () => {
+    expect(view(anaVsGuest()).players).toEqual({ black: 'Ana_Go', white: 'Guest' })
+    const joined = join(waiting(), BO, T0 + 1)
+    if ('full' in joined) throw new Error('unexpected')
+    expect(view(joined.room).players).toEqual({ black: 'Guest', white: 'bo' })
+  })
+
+  it('gives the account its seat back from another browser', () => {
+    const otherBrowser = account('u1', 'Ana_Go', 'token-phone')
+    const room = anaVsGuest()
+    expect(seatFor(room, otherBrowser.identities)).toBe('black')
+    expect(join(room, otherBrowser, T0 + 5)).toEqual({ room, seat: 'black' })
+    expect(act(room, otherBrowser, play(4, 4), T0 + 6)).toMatchObject({ ok: true })
+  })
+
+  it('does not give the seat to a different account, or to the same browser signed out', () => {
+    const room = anaVsGuest()
+    expect(act(room, BO, play(4, 4), T0 + 1)).toEqual({ ok: false, reason: 'not-seated' })
+    const sameBrowserSignedOut = guest('token-ana-laptop')
+    expect(seatFor(room, sameBrowserSignedOut.identities)).toBeNull()
+  })
+
+  it('keeps a seat taken as a guest when the browser signs in, and the seat stays a guest seat', () => {
+    const asGuest = newRoom('game-4', guest('token-laptop'), T0)
+    const signedIn = account('u1', 'Ana_Go', 'token-laptop')
+    expect(seatFor(asGuest, signedIn.identities)).toBe('black')
+    expect(join(asGuest, signedIn, T0 + 1)).toEqual({ room: asGuest, seat: 'black' })
+    expect(view(asGuest).players.black).toBe('Guest')
+  })
+
+  it('lets a signed-in browser act from its guest seat, and then signing out keeps it too', () => {
+    const joined = join(newRoom('game-5', guest('token-laptop'), T0), WHITE, T0)
+    if ('full' in joined) throw new Error('unexpected')
+    const signedIn = account('u1', 'Ana_Go', 'token-laptop')
+    expect(act(joined.room, signedIn, play(4, 4), T0 + 1)).toMatchObject({ ok: true })
+    expect(act(joined.room, guest('token-laptop'), play(4, 4), T0 + 1)).toMatchObject({ ok: true })
   })
 })

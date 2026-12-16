@@ -1,10 +1,11 @@
 import { applyMove, createGame, passTurn, resign, type Color, type GameState } from '@tenuki/engine'
 import type { Action, GameView, Phase, Reason } from '@tenuki/protocol'
+import type { Holder, Who } from './who.ts'
 
-/** One game and its two seats. Seats are held by guest tokens, which never leave the server. */
+/** One game and its two seats. A seat records who holds it; that never leaves the server. */
 export type Room = {
   id: string
-  seats: { black: string; white: string | null }
+  seats: { black: Holder; white: Holder | null }
   game: GameState
   createdAt: number
   lastActivityAt: number
@@ -14,29 +15,34 @@ export type Room = {
 export type JoinOutcome = { room: Room; seat: Color } | { full: true }
 export type ActOutcome = { ok: true; room: Room } | { ok: false; reason: Reason }
 
-/** A new game, waiting for an opponent. The guest who starts it takes Black. */
-export const newRoom = (id: string, blackToken: string, now: number): Room => ({
+/** A new game, waiting for an opponent. Whoever starts it takes Black. */
+export const newRoom = (id: string, creator: Who, now: number): Room => ({
   id,
-  seats: { black: blackToken, white: null },
+  seats: { black: creator.as, white: null },
   game: createGame(),
   createdAt: now,
   lastActivityAt: now,
   endedAt: null,
 })
 
-export const seatFor = (room: Room, token: string): Color | null =>
-  room.seats.black === token ? 'black' : room.seats.white === token ? 'white' : null
+/** The seat held by any of the given identities, or null. */
+export const seatFor = (room: Room, identities: string[]): Color | null =>
+  identities.includes(room.seats.black.identity)
+    ? 'black'
+    : room.seats.white && identities.includes(room.seats.white.identity)
+      ? 'white'
+      : null
 
 const phaseOf = (room: Room): Phase =>
   room.game.result ? 'over' : room.seats.white === null ? 'waiting' : 'playing'
 
-/** A guest who holds a seat gets it back. Otherwise the first guest takes White. */
-export function join(room: Room, token: string, now: number): JoinOutcome {
-  const seat = seatFor(room, token)
+/** Someone who holds a seat gets it back. Otherwise the first other player takes White. */
+export function join(room: Room, who: Who, now: number): JoinOutcome {
+  const seat = seatFor(room, who.identities)
   if (seat) return { room, seat }
   if (room.seats.white !== null) return { full: true }
   return {
-    room: { ...room, seats: { ...room.seats, white: token }, lastActivityAt: now },
+    room: { ...room, seats: { ...room.seats, white: who.as }, lastActivityAt: now },
     seat: 'white',
   }
 }
@@ -48,9 +54,9 @@ const accepted = (room: Room, game: GameState, now: number): ActOutcome => ({
   room: { ...room, game, lastActivityAt: now, endedAt: game.result ? now : null },
 })
 
-/** Who the guest is comes from their token, never from the action. */
-export function act(room: Room, token: string, action: Action, now: number): ActOutcome {
-  const seat = seatFor(room, token)
+/** Who is acting comes from what they prove, never from the action. */
+export function act(room: Room, who: Who, action: Action, now: number): ActOutcome {
+  const seat = seatFor(room, who.identities)
   if (!seat) return refuse('not-seated')
   if (phaseOf(room) === 'waiting') return refuse('waiting')
   if (room.game.result) return refuse('over')
@@ -76,4 +82,5 @@ export const view = (room: Room): GameView => ({
   captures: room.game.captures,
   result: room.game.result,
   moveCount: room.game.moveCount,
+  players: { black: room.seats.black.name, white: room.seats.white?.name ?? null },
 })

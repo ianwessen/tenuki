@@ -20,7 +20,10 @@ export const result = z.discriminatedUnion('by', [
 
 export const phase = z.enum(['waiting', 'playing', 'over'])
 
-/** What a client may see of a game. It holds no guest tokens and no ko state. */
+/** The name shown for a seat: a username as typed, or "Guest". Null while the seat is free. */
+const playerName = z.string().min(1).nullable()
+
+/** What a client may see of a game. It holds no guest tokens, no account ids and no ko state. */
 export const gameView = z.object({
   id: z.string().min(1),
   phase,
@@ -29,6 +32,7 @@ export const gameView = z.object({
   captures: z.object({ black: z.int().min(0), white: z.int().min(0) }),
   result: result.nullable(),
   moveCount: z.int().min(0),
+  players: z.object({ black: playerName, white: playerName }),
 })
 
 export const action = z.discriminatedUnion('type', [

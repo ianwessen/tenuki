@@ -18,6 +18,7 @@ const view = {
   captures: { black: 0, white: 0 },
   result: null,
   moveCount: 0,
+  players: { black: 'Guest', white: null },
 }
 
 describe('REST messages', () => {

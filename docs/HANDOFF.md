@@ -1,7 +1,7 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-15, after accounts step 2._
+_Last refreshed: 2026-12-15, after accounts step 3._
 
 - **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
   the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
@@ -10,16 +10,18 @@ _Last refreshed: 2026-12-15, after accounts step 2._
   the Linux runner, so the risk the plan listed for it is settled. Commits after it are documents only
   (this handoff, `CLAUDE.md`); glance at the latest run on GitHub Actions to confirm it is green too.
 - **Accounts step 2 done:** `apps/server/src/mail.ts` (the `Mailer` type, `consoleMailer`, `memoryMailer`),
-  with tests. Not yet pushed when this was written; check `git status`.
-- **Not started:** accounts steps 3 to 10 in `docs/plans/20261214__plan__accounts.md`.
+  with tests.
+- **Accounts step 3 done:** seats record who holds them (`who.ts`: `guest(token)` and `account(id, username,
+  guestToken?)`), `room.ts` takes a `Who`, and `GameView` has `players` (the name per seat, null while
+  free). The server routes still pass guests only; real viewers come in step 7. All 41 e2e tests pass.
+  Commits `c5cc45b` and the step 3 commit may not be pushed; check `git status`.
+- **Not started:** accounts steps 4 to 10 in `docs/plans/20261214__plan__accounts.md`.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 
 ## What's next
 In order. The plan has the detail for the first group.
-1. Accounts step 3: seats held by identity (user or guest), with names in `GameView`. This is the first
-   change to the existing game code, so every guest play test must keep passing.
-2. Accounts steps 4 to 8: the limiter rule, the Better Auth module, wiring the limiter, viewers in the
+1. Accounts steps 4 to 8: the limiter rule, the Better Auth module, wiring the limiter, viewers in the
    routes and sockets, the test entry. Then step 9, the web in five slices, and step 10, closing out.
    Step 5 is where Better Auth's tables are generated, and where the "verify" items in the plan are settled
    (option names, expired versus used links, the reset link's token in the hash).

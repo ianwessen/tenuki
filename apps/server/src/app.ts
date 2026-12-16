@@ -16,6 +16,7 @@ import express, { type Request, type Response } from 'express'
 import { Server } from 'socket.io'
 import { hasRoomFor, type Limits } from './expiry.ts'
 import { newToken, readToken, setCookieHeader } from './guest.ts'
+import { guest as guestWho } from './who.ts'
 import { isAllowedOrigin, requireOrigin } from './origin.ts'
 import { act, join, newRoom, seatFor, view, type Room } from './room.ts'
 import { createStore } from './store.ts'
@@ -74,7 +75,7 @@ export function createApp(config: Config) {
       return
     }
     const guest = guestOf(req)
-    const room = newRoom(randomBytes(16).toString('base64url'), guest.token, now)
+    const room = newRoom(randomBytes(16).toString('base64url'), guestWho(guest.token), now)
     store.set(room)
     issueCookie(res, guest)
     res.status(201).json({ gameId: room.id } satisfies CreateResponse)
@@ -88,7 +89,7 @@ export function createApp(config: Config) {
       return
     }
     const guest = guestOf(req)
-    const joined = join(room, guest.token, now)
+    const joined = join(room, guestWho(guest.token), now)
     if ('full' in joined) {
       res.status(409).json(refusal('full'))
       return
@@ -102,6 +103,7 @@ export function createApp(config: Config) {
   io.on('connection', (socket) => {
     // Who this is comes from the cookie on the handshake, never from a message.
     const token = readToken(socket.handshake.headers.cookie)
+    const who = token === null ? null : guestWho(token)
 
     socket.on('subscribe', (request: unknown, ack: unknown) => {
       const reply = replyWith<SubscribeAck>(ack)
@@ -110,7 +112,7 @@ export function createApp(config: Config) {
 
       const room = store.get(parsed.data.gameId, config.now(), config.limits)
       if (!room) return reply({ ok: false, reason: 'gone' })
-      const seat = token === null ? null : seatFor(room, token)
+      const seat = who === null ? null : seatFor(room, who.identities)
       if (!seat) return reply({ ok: false, reason: 'not-seated' })
 
       void socket.join(roomName(room.id))
@@ -125,9 +127,9 @@ export function createApp(config: Config) {
       const now = config.now()
       const room = store.get(parsed.data.gameId, now, config.limits)
       if (!room) return reply({ ok: false, reason: 'gone' })
-      if (token === null) return reply({ ok: false, reason: 'not-seated' })
+      if (who === null) return reply({ ok: false, reason: 'not-seated' })
 
-      const outcome = act(room, token, parsed.data.action, now)
+      const outcome = act(room, who, parsed.data.action, now)
       if (!outcome.ok) return reply({ ok: false, reason: outcome.reason })
 
       store.set(outcome.room)
