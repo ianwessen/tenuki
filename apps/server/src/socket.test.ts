@@ -2,6 +2,7 @@ import type { Action, ClientToServerEvents, GameView, ServerToClientEvents } fro
 import { io, type Socket } from 'socket.io-client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, type Config } from './app.ts'
+import { testAuthConfig } from './testing.ts'
 
 const WEB = 'http://web.test'
 const MINUTE = 60 * 1000
@@ -15,6 +16,7 @@ const config = (): Config => ({
   limits: { maxGames: 100, endedKeepMs: HOUR, idleKeepMs: 24 * HOUR },
   secureCookies: false,
   now: () => clock,
+  ...testAuthConfig(),
 })
 
 const apps: Array<{ close: () => Promise<void> }> = []

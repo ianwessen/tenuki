@@ -1,7 +1,7 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-15, after accounts step 4._
+_Last refreshed: 2026-12-15, after accounts step 5._
 
 - **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
   the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
@@ -20,16 +20,24 @@ _Last refreshed: 2026-12-15, after accounts step 4._
   lock starts the count again) and `isLimited` (3 reset requests an hour), with the spec's numbers as
   `SIGN_IN_FAILURES` and `RESET_REQUESTS`. For step 6: record a failure only when the attempt was
   actually made; do not record attempts the lock refused, and do not record refused reset requests.
-- **Not started:** accounts steps 5 to 10 in `docs/plans/20261214__plan__accounts.md`.
+- **Spec revised to v0.2 (2026-12-17):** the library cannot tell a used reset link from an expired one,
+  and a confirmation link opened again looks like success. A reset link has one message for both; a
+  confirmation link opened again says the address is already confirmed. Decided with the owner.
+- **Accounts step 5 done:** `apps/server/src/auth/` (`createAuth` is the only file importing Better
+  Auth; `username.ts`, `emails.ts`), the four auth tables (`db/auth-schema.ts`, migration `0001`), and
+  the handler mounted in `createApp` at `/api/auth/*splat` behind our Origin check. 29 server-level tests
+  in `auth/auth.test.ts` cover the spec's account scenarios except the limits. `main.ts` now opens the
+  database and takes `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`. Found and fixed an open redirect in
+  tests (see the plan's outcome notes).
+- **Not started:** accounts steps 6 to 10 in `docs/plans/20261214__plan__accounts.md`.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 
 ## What's next
 In order. The plan has the detail for the first group.
-1. Accounts steps 5 to 8: the Better Auth module, wiring the limiter, viewers in the
-   routes and sockets, the test entry. Then step 9, the web in five slices, and step 10, closing out.
-   Step 5 is where Better Auth's tables are generated, and where the "verify" items in the plan are settled
-   (option names, expired versus used links, the reset link's token in the hash).
+1. Accounts steps 6 to 8: wiring the limiter, viewers in the routes and sockets, the test entry
+   (it must now move the global `Date`, not stored expiry times; see the plan's outcome notes). Then step 9, the web in five slices, and step 10, closing out.
+   Still to verify in step 7: that the socket handshake's headers work as the session source.
 
 Later, not yet planned:
 - The email provider, before deployment (open question 1).

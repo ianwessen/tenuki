@@ -1,6 +1,7 @@
 // The server as the end-to-end tests run it: the same app as production, with a clock the tests
 // can move and a way to empty it. Production's main.ts never imports this file.
 import { createApp } from '../src/app.ts'
+import { testAuthConfig } from '../src/testing.ts'
 
 const HOUR = 60 * 60 * 1000
 const limits = { maxGames: 100, endedKeepMs: HOUR, idleKeepMs: 24 * HOUR }
@@ -9,7 +10,7 @@ let offset = 0 // how far the tests have moved the clock
 const now = () => Date.now() + offset
 
 const origins = (process.env.ORIGINS ?? 'http://localhost:4173').split(',')
-const tenuki = createApp({ origins, limits, secureCookies: false, now })
+const tenuki = createApp({ origins, limits, secureCookies: false, now, ...testAuthConfig() })
 
 // Playwright waits for this before it starts the tests.
 tenuki.app.get('/__test/ready', (_req, res) => void res.json({ ready: true }))

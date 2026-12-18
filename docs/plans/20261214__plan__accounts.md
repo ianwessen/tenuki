@@ -234,3 +234,21 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   link, which carries its expiry inside the signed token and is checked against the real clock. The
   test server instead shifts the clock itself (the global `Date`), which moves every expiry at once.
   Vitest tests in the same process use fake timers.
+- **Origin checks are off under `NODE_ENV=test`.** Better Auth skips its own origin checks in test
+  mode unless `advanced.disableOriginCheck` is set. With it unset, a sign-up with a foreign
+  `callbackURL` was accepted, and the confirmation link redirected to that site. Production would have
+  been safe, but the tests could not see it. The option is now set to `false` outright, and tests cover
+  a foreign callback address at sign-up, on a confirmation link, on a reset link and on a reset request.
+  Setting it to `true` makes four of them fail.
+- **The reset and confirmation links return `?token=` or `?error=` in the page's own query**, before
+  the `#`, not inside it. `route.ts` reads `location.search` as well as the hash.
+- **Unknown address on a reset request** gets the same answer as a known one, with equal work done.
+  A second sign-up with an address in other capitals counts as the same address and emails the owner.
+- **Better Auth does not wait for our mailer.** Emails are sent without waiting, so how long an answer
+  takes does not show whether an account exists. Tests that read mail do so after the answer.
+- **The tables came from `@better-auth/cli`** (run once with `npx`; the package is marked deprecated,
+  but its output matched the installed library: the user, session, account and verification tables,
+  with the username fields). The command is in `apps/server/auth.cli.ts`. Migration `0001_accounts`.
+- **Mailer in production.** `main.ts` refuses to start in production until an email provider exists
+  (HANDOFF question 1), so emails with links cannot reach a log by accident. It also requires
+  `BETTER_AUTH_SECRET` (32 characters or more) and `BETTER_AUTH_URL`.

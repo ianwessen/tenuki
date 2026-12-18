@@ -11,11 +11,15 @@ import {
   type ServerToClientEvents,
   type SubscribeAck,
 } from '@tenuki/protocol'
+import { toNodeHandler } from 'better-auth/node'
 import cors from 'cors'
 import express, { type Request, type Response } from 'express'
 import { Server } from 'socket.io'
+import { createAuth } from './auth/index.ts'
+import type { Db } from './db/index.ts'
 import { hasRoomFor, type Limits } from './expiry.ts'
 import { newToken, readToken, setCookieHeader } from './guest.ts'
+import type { Mailer } from './mail.ts'
 import { guest as guestWho } from './who.ts'
 import { isAllowedOrigin, requireOrigin } from './origin.ts'
 import { act, join, newRoom, seatFor, view, type Room } from './room.ts'
@@ -26,6 +30,13 @@ export type Config = {
   limits: Limits
   secureCookies: boolean
   now: () => number
+  db: Db
+  mailer: Mailer
+  authSecret: string
+  /** This server's public address, for links in emails. Left out, it is read from the request. */
+  baseURL?: string
+  /** Better Auth's own limit on requests per address. Off in tests that send many. */
+  rateLimit: boolean
 }
 
 const refusal = (reason: RestError['reason']): RestError => ({ reason })
@@ -46,6 +57,18 @@ export function createApp(config: Config) {
   app.disable('x-powered-by')
   app.use(cors({ origin: config.origins, credentials: true }))
   app.use(requireOrigin(config.origins))
+
+  const auth = createAuth({
+    db: config.db,
+    mailer: config.mailer,
+    baseURL: config.baseURL,
+    secret: config.authSecret,
+    origins: config.origins,
+    secureCookies: config.secureCookies,
+    rateLimit: config.rateLimit,
+  })
+  // Better Auth reads the request body itself, so this comes before any body parser.
+  app.all('/api/auth/*splat', toNodeHandler(auth))
 
   /** The guest behind a request. A browser with no valid cookie is a new guest. */
   const guestOf = (req: Request) => {
@@ -141,6 +164,7 @@ export function createApp(config: Config) {
   return {
     app,
     store,
+    auth,
     /** Starts listening and answers with the base URL. Port 0 picks a free port. */
     listen: (port: number) =>
       new Promise<string>((resolve) =>

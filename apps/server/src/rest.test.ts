@@ -1,6 +1,7 @@
 import { createResponse, joinResponse, restError } from '@tenuki/protocol'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, type Config } from './app.ts'
+import { testAuthConfig } from './testing.ts'
 import { COOKIE_NAME } from './guest.ts'
 
 const WEB = 'http://web.test'
@@ -12,6 +13,7 @@ const baseConfig = (): Config => ({
   limits: { maxGames: 100, endedKeepMs: HOUR, idleKeepMs: 24 * HOUR },
   secureCookies: false,
   now: () => clock,
+  ...testAuthConfig(),
 })
 
 const running: Array<{ close: () => Promise<void> }> = []
