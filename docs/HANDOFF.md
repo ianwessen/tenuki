@@ -1,7 +1,7 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-15, after accounts step 5._
+_Last refreshed: 2026-12-15, after accounts step 6._
 
 - **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
   the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
@@ -29,13 +29,17 @@ _Last refreshed: 2026-12-15, after accounts step 5._
   in `auth/auth.test.ts` cover the spec's account scenarios except the limits. `main.ts` now opens the
   database and takes `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`. Found and fixed an open redirect in
   tests (see the plan's outcome notes).
-- **Not started:** accounts steps 6 to 10 in `docs/plans/20261214__plan__accounts.md`.
+- **Accounts step 6 done:** `auth/limits.ts` stores failed sign-ins and reset requests in the `attempt`
+  table and `createAuth` refuses through Better Auth hooks (429, "Too many attempts, try again later").
+  12 more server-level tests; a mutation check proved each claim is tested (unconfirmed sign-ins are
+  not counted, refused requests are not recorded, email and username share one count).
+- **Not started:** accounts steps 7 to 10 in `docs/plans/20261214__plan__accounts.md`.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 
 ## What's next
 In order. The plan has the detail for the first group.
-1. Accounts steps 6 to 8: wiring the limiter, viewers in the routes and sockets, the test entry
+1. Accounts steps 7 and 8: viewers in the routes and sockets, the test entry
    (it must now move the global `Date`, not stored expiry times; see the plan's outcome notes). Then step 9, the web in five slices, and step 10, closing out.
    Still to verify in step 7: that the socket handshake's headers work as the session source.
 

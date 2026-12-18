@@ -1,10 +1,12 @@
 import { betterAuth } from 'better-auth'
+import { APIError, createAuthMiddleware, isAPIError } from 'better-auth/api'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { username } from 'better-auth/plugins'
 import * as schema from '../db/schema.ts'
 import type { Db } from '../db/index.ts'
 import type { Mailer, Message } from '../mail.ts'
 import { alreadyRegisteredEmail, confirmationEmail, resetEmail } from './emails.ts'
+import { createLimiter, TOO_MANY } from './limits.ts'
 import { isValidUsername, MAX_USERNAME, MIN_USERNAME } from './username.ts'
 
 const HOUR_S = 60 * 60
@@ -20,6 +22,7 @@ export type AuthConfig = {
   origins: string[]
   secureCookies: boolean
   rateLimit: boolean
+  now: () => number
 }
 
 /**
@@ -30,6 +33,8 @@ export function createAuth(config: AuthConfig) {
   // Not awaited by Better Auth: a wait that depends on whether an account exists would give it away.
   const send = (message: Message) =>
     void config.mailer.send(message).catch((error: unknown) => console.error('email failed', error))
+
+  const limiter = createLimiter(config.db, config.now)
 
   return betterAuth({
     baseURL: config.baseURL,
@@ -57,6 +62,18 @@ export function createAuth(config: AuthConfig) {
       updateAge: DAY_S,
       // Off, so that revoking a session takes effect at once.
       cookieCache: { enabled: false },
+    },
+    hooks: {
+      // Spec criterion 9: 5 failed sign-ins lock an account for 15 minutes, 3 reset emails an hour.
+      before: createAuthMiddleware(async (ctx) => {
+        if (limiter.refuses(ctx.path, ctx.body)) throw APIError.from('TOO_MANY_REQUESTS', TOO_MANY)
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        // Only wrong details count: a right password to an unconfirmed account is refused with 403.
+        const returned = ctx.context.returned
+        if (isAPIError(returned) && returned.statusCode === 401)
+          limiter.noteFailure(ctx.path, ctx.body)
+      }),
     },
     plugins: [
       username({

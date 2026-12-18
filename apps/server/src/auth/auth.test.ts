@@ -34,11 +34,13 @@ const newJar = (): Jar => {
 
 let tenuki: ReturnType<typeof createApp>
 let mailer: MemoryMailer
+let restartWith: ReturnType<typeof testAuthConfig>
 let base: string
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: Date.now() })
   const test = testAuthConfig()
+  restartWith = test
   mailer = test.mailer
   tenuki = createApp({
     origins: [WEB],
@@ -466,5 +468,139 @@ describe('requests from other sites', () => {
     })
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(mailer.sent()).toEqual([])
+  })
+})
+
+describe('limits on attempts', () => {
+  const MINUTE = 60_000
+  const TOO_MANY = { code: 'TOO_MANY_ATTEMPTS', message: 'Too many attempts, try again later' }
+  const wrongByEmail = (email = 'ana@example.com') =>
+    post('/api/auth/sign-in/email', { email, password: 'wrong wrong' })
+  const wrongByName = (username = 'Ana_9') =>
+    post('/api/auth/sign-in/username', { username, password: 'wrong wrong' })
+  const rightByEmail = (jar?: Jar) =>
+    post('/api/auth/sign-in/email', { email: 'ana@example.com', password: GOOD }, jar)
+  const times = async (count: number, attempt: () => Promise<Response>) => {
+    for (let i = 0; i < count; i += 1) await attempt()
+  }
+  const askForReset = (email: string) =>
+    post('/api/auth/request-password-reset', { email, redirectTo: `${WEB}/#/reset-password` })
+
+  it('refuses even the right details after 5 failed sign-ins, and allows them after 16 minutes', async () => {
+    await confirmed()
+    await times(5, () => wrongByEmail())
+    const locked = await rightByEmail()
+    expect(locked.status).toBe(429)
+    expect(await locked.json()).toMatchObject(TOO_MANY)
+
+    vi.setSystemTime(Date.now() + 16 * MINUTE)
+    const jar = newJar()
+    expect((await rightByEmail(jar)).status).toBe(200)
+    expect(jar.has()).toBe(true)
+  })
+
+  it('allows the 5th wrong attempt to be answered as wrong, and refuses from the 6th', async () => {
+    await confirmed()
+    await times(4, () => wrongByEmail())
+    expect((await wrongByEmail()).status).toBe(401)
+    expect((await wrongByEmail()).status).toBe(429)
+  })
+
+  it('counts failures by email and by username against the same account', async () => {
+    await confirmed()
+    await times(3, () => wrongByEmail())
+    await times(2, () => wrongByName('ANA_9'))
+    expect((await rightByEmail()).status).toBe(429)
+    const byName = await post('/api/auth/sign-in/username', { username: 'ana_9', password: GOOD })
+    expect(byName.status).toBe(429)
+  })
+
+  it('locks an account that does not exist in the same way, so the lock gives nothing away', async () => {
+    await confirmed()
+    const known = []
+    const unknown = []
+    for (let i = 0; i < 6; i += 1) {
+      known.push((await wrongByEmail('ana@example.com')).status)
+      unknown.push((await wrongByEmail('nobody@example.com')).status)
+    }
+    expect(unknown).toEqual(known)
+    expect(known).toEqual([401, 401, 401, 401, 401, 429])
+  })
+
+  it('does not lock other accounts', async () => {
+    await confirmed()
+    await confirmed({ email: 'bo@example.com', username: 'bob' })
+    await times(5, () => wrongByEmail())
+    const bo = await post('/api/auth/sign-in/email', { email: 'bo@example.com', password: GOOD })
+    expect(bo.status).toBe(200)
+  })
+
+  it('does not extend a lock with attempts made while locked', async () => {
+    await confirmed()
+    await times(5, () => wrongByEmail())
+    vi.setSystemTime(Date.now() + 10 * MINUTE)
+    await times(8, () => wrongByEmail())
+    vi.setSystemTime(Date.now() + 6 * MINUTE) // 16 minutes after the lock began
+    expect((await rightByEmail()).status).toBe(200)
+  })
+
+  it('does not count a sign-in to an account that is not yet confirmed', async () => {
+    await signUp()
+    const statuses = []
+    for (let i = 0; i < 7; i += 1) statuses.push((await rightByEmail()).status)
+    expect(statuses).toEqual([403, 403, 403, 403, 403, 403, 403])
+  })
+
+  it('keeps the lock when the server restarts', async () => {
+    await confirmed()
+    await times(5, () => wrongByEmail())
+    await tenuki.close()
+    const again = createApp({
+      origins: [WEB],
+      limits,
+      secureCookies: false,
+      now: Date.now,
+      ...restartWith,
+    })
+    base = await again.listen(0)
+    tenuki = again
+    expect((await rightByEmail()).status).toBe(429)
+  })
+
+  it('allows 3 reset requests an hour for one address, and refuses the 4th, with no email sent', async () => {
+    await confirmed()
+    mailer.clear()
+    const statuses = []
+    for (const email of [
+      'ana@example.com',
+      'ANA@example.com',
+      'ana@example.com',
+      'ana@example.com',
+    ])
+      statuses.push((await askForReset(email)).status)
+    expect(statuses).toEqual([200, 200, 200, 429])
+    expect(mailer.sentTo('ana@example.com')).toHaveLength(3)
+  })
+
+  it('limits an address that has no account in the same way', async () => {
+    const statuses = []
+    for (let i = 0; i < 4; i += 1) statuses.push((await askForReset('nobody@example.com')).status)
+    expect(statuses).toEqual([200, 200, 200, 429])
+  })
+
+  it('allows a reset again once an hour has passed, and does not count refused requests', async () => {
+    await confirmed()
+    await times(3, () => askForReset('ana@example.com'))
+    vi.setSystemTime(Date.now() + 30 * MINUTE)
+    // Enough refused requests that, if they counted, the address would still be limited at 61 minutes.
+    for (let i = 0; i < 3; i += 1) expect((await askForReset('ana@example.com')).status).toBe(429)
+    vi.setSystemTime(Date.now() + 31 * MINUTE) // 61 minutes after the first three
+    expect((await askForReset('ana@example.com')).status).toBe(200)
+  })
+
+  it('counts reset requests per address, not across addresses', async () => {
+    await confirmed()
+    await times(3, () => askForReset('ana@example.com'))
+    expect((await askForReset('other@example.com')).status).toBe(200)
   })
 })

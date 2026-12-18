@@ -66,6 +66,7 @@ export function createApp(config: Config) {
     origins: config.origins,
     secureCookies: config.secureCookies,
     rateLimit: config.rateLimit,
+    now: config.now,
   })
   // Better Auth reads the request body itself, so this comes before any body parser.
   app.all('/api/auth/*splat', toNodeHandler(auth))

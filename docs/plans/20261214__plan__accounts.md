@@ -252,3 +252,10 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
 - **Mailer in production.** `main.ts` refuses to start in production until an email provider exists
   (HANDOFF question 1), so emails with links cannot reach a log by accident. It also requires
   `BETTER_AUTH_SECRET` (32 characters or more) and `BETTER_AUTH_URL`.
+- **Limiter wiring (step 6).** Better Auth's `hooks.before` refuses a request by throwing an API
+  error, and `hooks.after` sees the endpoint's error, so the limiter needed no Express workaround.
+  Only a 401 from a sign-in counts as a failure; the right password to an unconfirmed account is a 403
+  and is not counted. Failures are kept in the `attempt` table, so a lock survives a restart. A refused
+  attempt, and a refused reset request, are never recorded, so they cannot extend a lock or a wait.
+  Better Auth's own per-address limiter stays on in production as a second layer; it answers with its
+  own 429, so the web treats any 429 as "Too many attempts, try again later".
