@@ -1,7 +1,7 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-15, after accounts step 3._
+_Last refreshed: 2026-12-15, after accounts step 4._
 
 - **Built and pushed:** guest play (spec v0.2, 21 scenarios), star points on the board, the CI check that
   the spec index is current. Accounts, step 1 of 10: the database layer (`openDatabase`, the `attempt`
@@ -15,13 +15,18 @@ _Last refreshed: 2026-12-15, after accounts step 3._
   guestToken?)`), `room.ts` takes a `Who`, and `GameView` has `players` (the name per seat, null while
   free). The server routes still pass guests only; real viewers come in step 7. All 41 e2e tests pass.
   Commits `c5cc45b` and the step 3 commit may not be pushed; check `git status`.
-- **Not started:** accounts steps 4 to 10 in `docs/plans/20261214__plan__accounts.md`.
+- **Accounts step 4 done:** `apps/server/src/auth/attempts.ts`, the pure limiter rule: `lockedUntil` (5
+  failures in 15 minutes lock for 15 minutes from the 5th; attempts while locked are ignored; a finished
+  lock starts the count again) and `isLimited` (3 reset requests an hour), with the spec's numbers as
+  `SIGN_IN_FAILURES` and `RESET_REQUESTS`. For step 6: record a failure only when the attempt was
+  actually made; do not record attempts the lock refused, and do not record refused reset requests.
+- **Not started:** accounts steps 5 to 10 in `docs/plans/20261214__plan__accounts.md`.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 
 ## What's next
 In order. The plan has the detail for the first group.
-1. Accounts steps 4 to 8: the limiter rule, the Better Auth module, wiring the limiter, viewers in the
+1. Accounts steps 5 to 8: the Better Auth module, wiring the limiter, viewers in the
    routes and sockets, the test entry. Then step 9, the web in five slices, and step 10, closing out.
    Step 5 is where Better Auth's tables are generated, and where the "verify" items in the plan are settled
    (option names, expired versus used links, the reset link's token in the hash).
