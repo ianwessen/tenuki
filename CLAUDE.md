@@ -13,7 +13,7 @@ The POC is built: `apps/web` and `packages/engine`.
 4. `apps/web/src/board/poc.spec.md` (v0.6, Locked)
 5. `apps/web/src/primitive.spec.md` (v0.1, Locked)
 6. `docs/specs/guest-play.spec.md` (v0.2, Locked)
-   and `docs/specs/accounts.spec.md` (v0.1, Locked)
+   and `docs/specs/accounts.spec.md` (v0.2, Locked)
 7. `docs/HANDOFF.md`: where we stopped, what's next, open questions, unapproved proposals, and how these files were assembled
 
 If documents disagree: an Accepted ADR beats the architecture spec, which beats older chat-era wording.

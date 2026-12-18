@@ -1,7 +1,7 @@
 # Accounts Plan — Who You Are on Tenuki
 
 _Status: Locked | Date: 2026-12-14_
-Spec: [accounts.spec.md](/docs/specs/accounts.spec.md) (v0.1, Locked)
+Spec: [accounts.spec.md](/docs/specs/accounts.spec.md) (v0.2, Locked)
 Decisions: [accounts ADR](/docs/adr/20261210__adr__accounts-with-better-auth.md), [guest play ADR](/docs/adr/20261210__adr__guest-play.md), [architecture.spec.md](/docs/specs/architecture.spec.md) (v0.11)
 
 Slice: all 17 acceptance criteria. No saved games, no history, no real email provider.
@@ -218,4 +218,19 @@ dependency for Postgres.
   provider, account deletion, saved games.
 
 ## Outcome notes
-_Filled in once built._
+_Filled in as it is built._
+
+Found while building step 5, from the library's own code (better-auth 1.7.30):
+- **Used and expired links.** A reset link is a stored random id, deleted when used, so a used link
+  and an expired one both fail as "invalid token". A confirmation link is a signed token with no
+  stored copy, so it cannot be marked used, and opening it again simply succeeds. The risk "the
+  expired and the used link" came true. We chose to revise the spec (accounts v0.2) over writing our
+  own checks: one message for a reset link, and "already confirmed" for a confirmation link opened
+  again.
+- **Link lifetimes.** `emailVerification.expiresIn` defaults to 1 hour, so it is set to 24 hours.
+  `emailAndPassword.resetPasswordTokenExpiresIn` is already 1 hour and is set anyway.
+  `emailAndPassword.minPasswordLength` and `maxPasswordLength` are the password options.
+- **Time in tests.** The plan said to move stored expiry times. That cannot work for the confirmation
+  link, which carries its expiry inside the signed token and is checked against the real clock. The
+  test server instead shifts the clock itself (the global `Date`), which moves every expiry at once.
+  Vitest tests in the same process use fake timers.

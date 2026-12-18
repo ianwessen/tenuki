@@ -1,6 +1,6 @@
 # Accounts Spec — Who You Are on Tenuki
 
-_Version: 0.1 | Status: Locked | Last updated: 2026-12-14_
+_Version: 0.2 | Status: Locked | Last updated: 2026-12-17_
 _Parent: [architecture.spec.md](./architecture.spec.md)_
 _Builds on: [guest-play.spec.md](./guest-play.spec.md)_
 
@@ -41,7 +41,8 @@ Confirmed on 2026-12-14 for this stage.
    capitalization are the same name. A few names are reserved (for example "admin", "guest",
    "anonymous", "tenuki").
 4. A password is 8 to 128 characters, with no other rules about what it contains.
-5. A confirmation link works for 24 hours and a reset link for 1 hour. Each works once.
+5. A confirmation link works for 24 hours and a reset link for 1 hour. A reset link works once. A
+   confirmation link opened again after the account is confirmed does nothing more than say so.
 6. After 5 failed sign-in attempts for one account within 15 minutes, further attempts for it are
    refused for 15 minutes. Requests for a reset email are limited to 3 per hour for one address.
 7. A signed-in browser stays signed in until it has not been used for 30 days, or until the owner
@@ -61,7 +62,8 @@ Confirmed on 2026-12-14 for this stage.
 1. **Create an account** — with an email address, a username and a password, a person can create an
    account. They are told to check their email, and they are not signed in.
 2. **Confirm the email address** — the link in the email confirms the account and signs the person in.
-   A link works once and for 24 hours. An old or used link says so and offers a new one.
+   A link works for 24 hours. An expired link says so and offers a new one. A link opened again, once
+   the account is confirmed, says the address is already confirmed and offers a way to sign in.
 3. **Unconfirmed accounts cannot sign in** — the person is told the address is not confirmed and is
    offered another email.
 4. **Usernames** — a username outside the rules, a reserved one, and one already taken (ignoring
@@ -79,8 +81,9 @@ Confirmed on 2026-12-14 for this stage.
     browser is closed and opened again.
 11. **Sign out** — signs the browser out, and it can no longer act as the account in any game.
 12. **Reset a forgotten password** — a person asks for a reset with their email address, and the email
-    contains a link. The link lets them choose a new password. A link works once and for 1 hour. After
-    a reset the old password no longer works, and every browser signed in to the account is signed out.
+    contains a link. The link lets them choose a new password. A link works once and for 1 hour. A link
+    that has expired or been used says so and offers a new one. After a reset the old password no
+    longer works, and every browser signed in to the account is signed out.
 13. **Seats belong to the account** — a signed-in player who starts or joins a game holds their seat
     as the account. They can return to it from another browser by signing in, and their opponent sees
     their username. A guest opponent is shown as "Guest".
@@ -108,10 +111,13 @@ Feature: Accounts
     When I open the link in the confirmation email
     Then I should be signed in as "Ana_9"
 
-  Scenario: A confirmation link works once
+  Scenario: A confirmation link opened again
     Given I have confirmed my account with the link in the email
+    And I have signed out
     When I open the same link again
-    Then I should see "This link has already been used"
+    Then I should see "Your email address is already confirmed"
+    And I should see a way to sign in
+    And I should not be signed in
 
   Scenario: An old confirmation link
     Given I have created an account and not confirmed it
@@ -207,11 +213,13 @@ Feature: Accounts
     Given I have asked for a password reset
     When I use the link and choose a new password
     And I open the same link again
-    Then I should see "This link has already been used"
+    Then I should see "This link has expired or has already been used"
+    And I should be offered a new reset email
     Given I have asked for another reset
     When 61 minutes pass
     And I open that link
-    Then I should see "This link has expired"
+    Then I should see "This link has expired or has already been used"
+    And I should be offered a new reset email
 
   Scenario: Nothing is given away
     Given a confirmed account for "ana@example.com" and no account for "nobody@example.com"
@@ -263,3 +271,6 @@ passes. The emails an account sends can be read by the tests.
 
 ## Changelog
 - 0.1: first draft. Assumptions confirmed and the spec locked.
+- 0.2: the library cannot tell a used reset link from an expired one, and a confirmation link opened
+  again looks like success. A used or expired reset link now has one message. A confirmation link
+  opened again says the address is already confirmed. Decided with the owner on 2026-12-17.
