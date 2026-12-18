@@ -57,10 +57,17 @@ Later, not yet planned:
   commit 8037922.
 
 ## Open questions
-1. Email service for account verification and password reset.
+1. Email service for account verification and password reset. Leaning towards Resend (simplest to set
+   up; check its current free tier and pricing first). Postmark and Amazon SES are the alternatives.
+   Needs a domain you own to send from (SPF, DKIM and DMARC records), so it cannot be finished without
+   one. Switching later costs one file: the `Mailer` interface in `apps/server/src/mail.ts`. The server
+   refuses to start in production until a provider exists.
 2. Foldkit / Effect UI as a frontend experiment.
 3. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
-4. Hosting and production database.
+4. Hosting and production database. The code is SQLite-only today (`better-sqlite3`). Moving to
+   PostgreSQL means writing the 5 tables again with Drizzle's Postgres definitions, swapping the
+   driver and regenerating the migrations. A host with a persistent disk may keep SQLite sufficient for
+   a long time; serverless hosting or a managed database means PostgreSQL. Decide with hosting.
 
 ## Proposed by Claude, not approved
 - Domain errors returned by the engine as values, not thrown.
