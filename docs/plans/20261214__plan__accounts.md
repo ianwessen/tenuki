@@ -259,3 +259,19 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   attempt, and a refused reset request, are never recorded, so they cannot extend a lock or a wait.
   Better Auth's own per-address limiter stays on in production as a second layer; it answers with its
   own 429, so the web treats any 429 as "Too many attempts, try again later".
+- **Viewers (step 7).** `viewer.ts` reads the guest cookie and calls `auth.api.getSession` with the
+  request's headers. It returns null when there is no session, and the socket handshake's headers work
+  as the session source: the verify item is settled by tests. A browser with a session and no guest
+  cookie is given no guest cookie (it is the account); a browser with neither becomes a new guest, as before.
+- **Sockets look the session up with every message, not once.** A connection records which account it
+  connected as. Every `subscribe` and `action` looks the session up again; if the account is no longer
+  signed in, the message is refused and the socket is disconnected. That covers every way a session can
+  end, including expiry. The ADR's "signing out disconnects its sockets" is also done at once: after a
+  sign-out, a revoked session or a password reset, a hook checks every connected socket and
+  disconnects those whose account is no longer signed in. That is one lookup per signed-in socket, which
+  is fine at this size; it would need a map from session to sockets if there were thousands.
+- **A connection keeps the identity it connected with.** The handshake's headers do not change, so a
+  browser that signs in or out must open a new socket for the change to count. The web does this in
+  step 9 (it reconnects when "who am I" changes).
+- **The game logic reads state only after the lookup.** Each handler awaits the viewer and then
+  reads and writes the room with no further waiting, so two moves cannot interleave.

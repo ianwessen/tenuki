@@ -12,6 +12,16 @@ import { isValidUsername, MAX_USERNAME, MIN_USERNAME } from './username.ts'
 const HOUR_S = 60 * 60
 const DAY_S = 24 * HOUR_S
 
+// Endpoints after which some session no longer exists.
+const ENDS_SESSIONS = [
+  '/sign-out',
+  '/revoke-session',
+  '/revoke-sessions',
+  '/revoke-other-sessions',
+  '/reset-password',
+  '/change-password',
+]
+
 export type AuthConfig = {
   db: Db
   mailer: Mailer
@@ -23,6 +33,8 @@ export type AuthConfig = {
   secureCookies: boolean
   rateLimit: boolean
   now: () => number
+  /** Called after a sign-out, a revoked session or a password reset, so open sockets can be checked. */
+  onSessionsEnded: () => Promise<void>
 }
 
 /**
@@ -69,10 +81,13 @@ export function createAuth(config: AuthConfig) {
         if (limiter.refuses(ctx.path, ctx.body)) throw APIError.from('TOO_MANY_REQUESTS', TOO_MANY)
       }),
       after: createAuthMiddleware(async (ctx) => {
-        // Only wrong details count: a right password to an unconfirmed account is refused with 403.
         const returned = ctx.context.returned
+        // Only wrong details count: a right password to an unconfirmed account is refused with 403.
         if (isAPIError(returned) && returned.statusCode === 401)
           limiter.noteFailure(ctx.path, ctx.body)
+        // Waited for, so that by the time the answer reaches the browser its sockets are closed.
+        if (!isAPIError(returned) && ENDS_SESSIONS.includes(ctx.path))
+          await config.onSessionsEnded()
       }),
     },
     plugins: [

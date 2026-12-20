@@ -18,9 +18,10 @@ import { Server } from 'socket.io'
 import { createAuth } from './auth/index.ts'
 import type { Db } from './db/index.ts'
 import { hasRoomFor, type Limits } from './expiry.ts'
-import { newToken, readToken, setCookieHeader } from './guest.ts'
+import { newToken, setCookieHeader } from './guest.ts'
 import type { Mailer } from './mail.ts'
-import { guest as guestWho } from './who.ts'
+import { createViewerOf } from './viewer.ts'
+import { guest as guestWho, type Who } from './who.ts'
 import { isAllowedOrigin, requireOrigin } from './origin.ts'
 import { act, join, newRoom, seatFor, view, type Room } from './room.ts'
 import { createStore } from './store.ts'
@@ -67,17 +68,20 @@ export function createApp(config: Config) {
     secureCookies: config.secureCookies,
     rateLimit: config.rateLimit,
     now: config.now,
+    // Defined below, with the sockets it needs to look at.
+    onSessionsEnded: () => sweepSockets(),
   })
+  const viewerOf = createViewerOf(auth)
   // Better Auth reads the request body itself, so this comes before any body parser.
   app.all('/api/auth/*splat', toNodeHandler(auth))
 
-  /** The guest behind a request. A browser with no valid cookie is a new guest. */
-  const guestOf = (req: Request) => {
-    const existing = readToken(req.headers.cookie)
-    return { token: existing ?? newToken(), isNew: existing === null }
-  }
   const server = createServer(app)
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
+  const io = new Server<
+    ClientToServerEvents,
+    ServerToClientEvents,
+    Record<string, never>,
+    { userId: string | null }
+  >(server, {
     cors: { origin: config.origins, credentials: true },
     // The `cors` option does not cover WebSocket connections, so every connection is checked here.
     allowRequest: (req, callback) =>
@@ -87,53 +91,94 @@ export function createApp(config: Config) {
   /** Tells everyone watching a game what it now looks like. */
   const publish = (room: Room) => io.to(roomName(room.id)).emit('game', view(room))
 
-  const issueCookie = (res: Response, guest: ReturnType<typeof guestOf>) => {
-    if (guest.isNew) res.append('Set-Cookie', setCookieHeader(guest.token, config.secureCookies))
+  /**
+   * Who a request is from. A browser with neither a session nor a guest cookie becomes a new guest, and
+   * `newGuestToken` is the cookie to hand out if the request goes ahead.
+   */
+  const identify = async (req: Request): Promise<{ who: Who; newGuestToken: string | null }> => {
+    const { who } = await viewerOf(req.headers)
+    if (who) return { who, newGuestToken: null }
+    const token = newToken()
+    return { who: guestWho(token), newGuestToken: token }
+  }
+  const issueCookie = (res: Response, token: string | null) => {
+    if (token) res.append('Set-Cookie', setCookieHeader(token, config.secureCookies))
   }
 
-  app.post('/games', (req, res) => {
+  app.post('/games', async (req, res) => {
     const now = config.now()
     store.sweep(now, config.limits)
     if (!hasRoomFor(store.count(), config.limits)) {
       res.status(503).json(refusal('busy'))
       return
     }
-    const guest = guestOf(req)
-    const room = newRoom(randomBytes(16).toString('base64url'), guestWho(guest.token), now)
+    const { who, newGuestToken } = await identify(req)
+    const room = newRoom(randomBytes(16).toString('base64url'), who, now)
     store.set(room)
-    issueCookie(res, guest)
+    issueCookie(res, newGuestToken)
     res.status(201).json({ gameId: room.id } satisfies CreateResponse)
   })
 
-  app.post('/games/:id/join', (req, res) => {
+  app.post('/games/:id/join', async (req, res) => {
+    const { who, newGuestToken } = await identify(req)
     const now = config.now()
     const room = store.get(req.params.id, now, config.limits)
     if (!room) {
       res.status(404).json(refusal('gone'))
       return
     }
-    const guest = guestOf(req)
-    const joined = join(room, guestWho(guest.token), now)
+    const joined = join(room, who, now)
     if ('full' in joined) {
       res.status(409).json(refusal('full'))
       return
     }
     store.set(joined.room)
     if (joined.room !== room) publish(joined.room) // White has taken the seat
-    issueCookie(res, guest)
+    issueCookie(res, newGuestToken)
     res.status(200).json({ seat: joined.seat } satisfies JoinResponse)
   })
 
-  io.on('connection', (socket) => {
-    // Who this is comes from the cookie on the handshake, never from a message.
-    const token = readToken(socket.handshake.headers.cookie)
-    const who = token === null ? null : guestWho(token)
+  // Who a connection is, as of when it connected. A session that ends later does not change this, but it
+  // is looked up again with every message, so an ended session stops counting at once.
+  io.use((socket, next) => {
+    viewerOf(socket.handshake.headers).then(
+      (viewer) => {
+        socket.data.userId = viewer.userId
+        next()
+      },
+      () => next(new Error('unavailable')),
+    )
+  })
 
-    socket.on('subscribe', (request: unknown, ack: unknown) => {
+  type Socket = Parameters<Parameters<typeof io.on<'connection'>>[1]>[0]
+
+  /** The viewer behind a connection now. `ended` is true if the account it connected as is signed out. */
+  const viewerOfSocket = async (socket: Socket) => {
+    const viewer = await viewerOf(socket.handshake.headers)
+    return { who: viewer.who, ended: viewer.userId !== socket.data.userId }
+  }
+
+  /** Disconnects every socket whose account is no longer signed in (ADR: signing out ends its sockets). */
+  const sweepSockets = async (): Promise<void> => {
+    await Promise.all(
+      [...io.sockets.sockets.values()].map(async (socket) => {
+        if (socket.data.userId !== null && (await viewerOfSocket(socket)).ended)
+          socket.disconnect(true)
+      }),
+    )
+  }
+
+  io.on('connection', (socket) => {
+    socket.on('subscribe', async (request: unknown, ack: unknown) => {
       const reply = replyWith<SubscribeAck>(ack)
       const parsed = subscribeRequest.safeParse(request)
       if (!parsed.success) return reply({ ok: false, reason: 'invalid' })
 
+      const { who, ended } = await viewerOfSocket(socket)
+      if (ended) {
+        reply({ ok: false, reason: 'not-seated' })
+        return void socket.disconnect(true)
+      }
       const room = store.get(parsed.data.gameId, config.now(), config.limits)
       if (!room) return reply({ ok: false, reason: 'gone' })
       const seat = who === null ? null : seatFor(room, who.identities)
@@ -143,11 +188,16 @@ export function createApp(config: Config) {
       reply({ ok: true, seat, view: view(room) })
     })
 
-    socket.on('action', (request: unknown, ack: unknown) => {
+    socket.on('action', async (request: unknown, ack: unknown) => {
       const reply = replyWith<ActionAck>(ack)
       const parsed = actionRequest.safeParse(request)
       if (!parsed.success) return reply({ ok: false, reason: 'invalid' })
 
+      const { who, ended } = await viewerOfSocket(socket)
+      if (ended) {
+        reply({ ok: false, reason: 'not-seated' })
+        return void socket.disconnect(true)
+      }
       const now = config.now()
       const room = store.get(parsed.data.gameId, now, config.limits)
       if (!room) return reply({ ok: false, reason: 'gone' })

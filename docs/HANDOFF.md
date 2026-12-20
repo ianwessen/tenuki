@@ -1,10 +1,10 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-18, at sign-off after accounts step 6._
+_Last refreshed: 2026-12-20, after accounts step 7._
 
-- **State:** everything is committed and pushed. `main` is at `6c35d71`, level with GitHub, and CI is
-  green on it (run 50240631850). The working tree is clean.
+- **State:** `main` was level with GitHub and green at `649d78f`; step 7 is committed on top of it and
+  may not be pushed yet, so check `git status`.
 - **Built:** guest play (spec v0.2, 21 scenarios), star points, the CI check that the spec index is
   current, and accounts steps 1 to 6 of 10 (`docs/plans/20261214__plan__accounts.md`, outcome notes at
   its end):
@@ -19,11 +19,15 @@ _Last refreshed: 2026-12-18, at sign-off after accounts step 6._
      `/api/auth/*splat` behind our Origin check. 29 server-level tests.
   6. The limiter wired in (`auth/limits.ts`): 5 failed sign-ins lock an account for 15 minutes; 3
      reset requests an hour; kept in the database.
-- **Tests:** 190 Vitest and 41 Playwright, all passing.
+  7. Viewers (`viewer.ts`): `POST /games`, `POST /games/:id/join` and the sockets know who is asking,
+     from the guest cookie and Better Auth's session. A seat is held by the account or the guest;
+     a signed-in browser keeps its guest seat; each message re-checks the session; sign-out, revoked
+     sessions and password resets disconnect the account's sockets.
+- **Tests:** 203 Vitest and 41 Playwright, all passing.
 - **Spec change this week:** accounts spec is v0.2 (2026-12-17). A reset link has one message for
   expired or used; a confirmation link opened again says the address is already confirmed. Decided with
   the owner, recorded in the spec changelog and the plan.
-- **Not started:** accounts steps 7 to 10.
+- **Not started:** accounts steps 8 to 10.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 - **Worth knowing:** the server refuses to start in production until an email provider exists
@@ -32,21 +36,15 @@ _Last refreshed: 2026-12-18, at sign-off after accounts step 6._
 
 ## What's next
 In order. The plan has the detail.
-1. **Step 7: viewers in the routes and sockets.** A new `viewer.ts` answers "who is this request
-   from?" from the guest cookie and Better Auth's session (`auth.api.getSession` with the request's
-   headers). Use it in `POST /games`, `POST /games/:id/join` and the socket `subscribe` and `action`,
-   replacing `guestWho`. Still to verify: that the socket handshake's headers work as the session
-   source. Signing out or revoking a session must disconnect that account's sockets (accounts ADR,
-   decision 9). Tests first: a seat held as an account from two browsers, a guest seat kept after
-   signing in, a signed-out browser unable to act, `players` in the view.
-2. **Step 8: the test entry.** `apps/server/e2e/server.ts` needs the memory mailer, `GET
+1. **Step 8: the test entry.** `apps/server/e2e/server.ts` needs the memory mailer, `GET
    /__test/emails?to=`, and `/__test/advance` must move the global `Date` (not stored expiry times), so
    link, session and lock expiry move together. `/__test/reset` must also empty the database.
-3. **Step 9: the web, in five slices, e2e first.** Create and confirm; sign in and out; forgot and reset;
+2. **Step 9: the web, in five slices, e2e first.** Create and confirm; sign in and out; forgot and reset;
    limits and other-site requests; seats and names. The web sends an identifier containing `@` to the
-   email sign-in and any other to the username sign-in. `route.ts` must read `?token=` and `?error=` from
+   email sign-in and any other to the username sign-in. After a sign-in or sign-out the web must open a
+   new socket, because a connection keeps the identity it connected with. `route.ts` must read `?token=` and `?error=` from
    the page query as well as the hash. Any 429 shows "Too many attempts, try again later".
-4. **Step 10: close out.** Full gate, a runbook for accounts (including: after upgrading better-auth,
+3. **Step 10: close out.** Full gate, a runbook for accounts (including: after upgrading better-auth,
    regenerate `src/db/auth-schema.ts` with `npx auth@latest generate`), architecture spec updates (the
    driver; protocol exception for Better Auth's endpoints), plan outcome notes.
 
