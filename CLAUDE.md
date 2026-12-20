@@ -100,7 +100,8 @@ For all JavaScript and TypeScript.
   - Do not rewrite pushed history to fix an old message.
 
 ## Commands
-`npm run dev`, `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run e2e`, `npm run specs:index`.
+`npm run dev`, `npm test`, `npm run check`, `npm run lint`, `npm run build`, `npm run e2e`, `npm run specs:index`,
+`npm run db:studio` (browse the dev database; run the server once first so the file exists).
 On a fresh clone, run `npx playwright install chromium` once.
 
 ## Phases

@@ -18,7 +18,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "specs:index": "node scripts/index-specs.js",
-    "dev:server": "npm run dev -w @tenuki/server"
+    "dev:server": "npm run dev -w @tenuki/server",
+    "db:studio": "npm run db:studio -w @tenuki/server"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

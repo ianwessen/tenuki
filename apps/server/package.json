@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "ORIGINS=http://localhost:5173 BETTER_AUTH_URL=http://localhost:3000 node --watch src/main.ts",
-    "check": "tsc -p tsconfig.json"
+    "check": "tsc -p tsconfig.json",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "@tenuki/engine": "*",

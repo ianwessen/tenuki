@@ -49,8 +49,6 @@ In order. The plan has the detail.
    driver; protocol exception for Better Auth's endpoints), plan outcome notes.
 
 Later, not yet planned:
-- A `db:studio` script (Drizzle Studio, `drizzle-kit studio`) for browsing the dev database. Offered, not
-  yet asked for.
 - The email provider and a domain to send from, before deployment (open question 1).
 - Saved games and a history of them: the next spec after accounts.
 - Soft deletion of accounts. A lobby for finding a game. A limit on starting games per person.
