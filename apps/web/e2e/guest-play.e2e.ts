@@ -70,7 +70,7 @@ test.afterEach(async () => {
 test('Starting a game', async ({ browser }) => {
   const page = await guest(browser)
   const link = await startGame(page)
-  expect(link).toMatch(/^http:\/\/localhost:4173\/#\/game\/[\w-]{20,}$/)
+  expect(link).toMatch(/^http:\/\/localhost:4173\/#\/game\/[A-Za-z0-9]{10}$/)
   await expect(status(page)).toHaveText('Waiting for an opponent')
   await expect(seat(page)).toHaveText('You are Black')
 })

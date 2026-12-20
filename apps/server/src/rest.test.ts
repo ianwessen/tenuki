@@ -46,13 +46,13 @@ describe('POST /games', () => {
     const url = await start()
     const { response, gameId } = await create(url)
     expect(response.status).toBe(201)
-    expect(gameId.length).toBeGreaterThanOrEqual(22)
+    expect(gameId).toMatch(/^[A-Za-z0-9]{10}$/)
     expect(response.headers.get('set-cookie')).toMatch(
       new RegExp(`^${COOKIE_NAME}=[\\w-]{43}; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax$`),
     )
   })
 
-  it('gives each game its own long id', async () => {
+  it('gives each game its own id', async () => {
     const url = await start()
     const [a, b] = [await create(url), await create(url)]
     expect(a.gameId).not.toBe(b.gameId)

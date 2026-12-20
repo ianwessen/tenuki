@@ -1,4 +1,3 @@
-import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import {
   actionRequest,
@@ -18,6 +17,7 @@ import { Server } from 'socket.io'
 import { createAuth } from './auth/index.ts'
 import type { Db } from './db/index.ts'
 import { hasRoomFor, type Limits } from './expiry.ts'
+import { newGameId } from './ids.ts'
 import { newToken, setCookieHeader } from './guest.ts'
 import type { Mailer } from './mail.ts'
 import { createViewerOf } from './viewer.ts'
@@ -113,7 +113,8 @@ export function createApp(config: Config) {
       return
     }
     const { who, newGuestToken } = await identify(req)
-    const room = newRoom(randomBytes(16).toString('base64url'), who, now)
+    const taken = (id: string) => store.get(id, now, config.limits) !== undefined
+    const room = newRoom(newGameId(taken), who, now)
     store.set(room)
     issueCookie(res, newGuestToken)
     res.status(201).json({ gameId: room.id } satisfies CreateResponse)
