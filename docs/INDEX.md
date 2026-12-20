@@ -7,7 +7,7 @@ _Generated: 2026-12-20_
 ## Summary
 | | Count |
 |---|---|
-| Total documents | 16 |
+| Total documents | 17 |
 | Acceptance criteria | 80 |
 | BDD scenarios | 66 |
 | Open questions | 11 |
@@ -65,6 +65,9 @@ _2026-12-10_
 - **[ADR: Guest play without accounts](/docs/adr/20261210__adr__guest-play.md)**  
 _2026-12-10_  
 > 1. Two people can play without accounts, joined by an invite link. This is the first MVP slice, and accounts follow.
+- **[ADR: Short game ids](/docs/adr/20261220__adr__short-game-ids.md)**  
+_2026-12-20_  
+> 1. A game id is 10 characters, drawn from the 26 capital letters, the 26 small letters and the 10
 
 ## ⚙️ Runbooks
 

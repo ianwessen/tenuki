@@ -31,8 +31,8 @@ _Last refreshed: 2026-12-20, after accounts step 8._
   expired or used; a confirmation link opened again says the address is already confirmed. Decided with
   the owner, recorded in the spec changelog and the plan.
 - **Not started:** accounts steps 9 and 10.
-- **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
-  yet answered. Nothing depends on it.
+- **Waiting on the owner:** nothing is blocking. Open for later: when to move to PostgreSQL (the owner is
+  happy to wait until it makes sense), and the email provider, which is needed before deployment.
 - **Worth knowing:** the server refuses to start in production until an email provider exists
   (question 1); `npm run dev` works. Better Auth skips its origin checks under `NODE_ENV=test`, so
   `createAuth` sets `disableOriginCheck: false` outright (found as an open redirect; see the plan).
@@ -49,6 +49,9 @@ In order. The plan has the detail.
    driver; protocol exception for Better Auth's endpoints), plan outcome notes.
 
 Later, not yet planned:
+- A URL shortener to make selected games extremely shareable, as a bookmark or "noteworthy games" feature
+  alongside saved games (the owner's idea, 2026-12-20). Game ids are now 10 letters and digits (ADR
+  20261220), which already keeps links short.
 - The email provider and a domain to send from, before deployment (open question 1).
 - Saved games and a history of them: the next spec after accounts.
 - Soft deletion of accounts. A lobby for finding a game. A limit on starting games per person.

@@ -16,7 +16,7 @@ Three programs are involved.
 
 A game goes like this.
 1. Black presses "Play a friend online". The browser asks the server to make a game. The server
-   answers with a long random id and hands the browser a **cookie**: a small private note the
+   answers with a short random id (10 letters and digits) and hands the browser a **cookie**: a small private note the
    browser keeps and shows the server on every later visit. The cookie is how the server knows "this
    is the same person" without any account. It says nothing else.
 2. Black is sent to a link that ends in the game id, and sends it to a friend.

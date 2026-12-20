@@ -96,7 +96,7 @@ from the cookie on the handshake, never from a message:
 Reconnecting means subscribing again, which returns the current view. There is no replay of moves.
 
 **Cookie:** a 32-byte random token, `HttpOnly`, `SameSite=Lax`, no `Domain` (API host only), `Secure`
-when `NODE_ENV=production`, `Max-Age` 7 days. Game ids are 16 random bytes, base64url.
+when `NODE_ENV=production`, `Max-Age` 7 days. Game ids were 16 random bytes, base64url (22 characters); see docs/adr/20261220__adr__short-game-ids.md for the 10-character ids used now.
 
 **Config** from the environment: `PORT`, `ORIGINS` (a comma-separated list, required), `MAX_GAMES`
 (100), `ENDED_KEEP_MS` (1 hour), `IDLE_KEEP_MS` (24 hours). `createApp` takes them as an argument, with
