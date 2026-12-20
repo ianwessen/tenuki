@@ -46,6 +46,20 @@ export const resetServer = (request: APIRequestContext) =>
 export const advanceClock = (request: APIRequestContext, ms: number) =>
   request.post(`${SERVER_URL}/__test/advance?ms=${ms}`, fromWeb)
 
+/** One email the server was asked to send. */
+export type Email = { to: string; subject: string; text: string }
+
+/** The emails sent to an address, oldest first. The test server keeps them instead of sending. */
+export async function emailsTo(request: APIRequestContext, address: string): Promise<Email[]> {
+  const response = await request.get(
+    `${SERVER_URL}/__test/emails?to=${encodeURIComponent(address)}`,
+  )
+  return (await response.json()) as Email[]
+}
+
+/** The link in an email. */
+export const linkIn = (email: Email): string => /https?:\/\/\S+/.exec(email.text)![0]
+
 /** A guest: a browser of their own, with their own cookies. */
 export async function newGuest(browser: Browser) {
   const context = await browser.newContext()

@@ -275,3 +275,12 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   step 9 (it reconnects when "who am I" changes).
 - **The game logic reads state only after the lookup.** Each handler awaits the viewer and then
   reads and writes the room with no further waiting, so two moves cannot interleave.
+- **The test server (step 8).** `apps/server/e2e/server.ts` keeps the emails in the memory mailer
+  (`GET /__test/emails?to=`), empties the accounts, sessions, links and attempts on `/__test/reset`, and
+  moves the clock by replacing the global `Date` with a shifted one (a `Proxy`), so a confirmation
+  link's own expiry, sessions, reset links, the limits and the games all move together. Three tests in
+  `apps/web/e2e/test-server.e2e.ts` check it, and breaking either the shift or the reset fails them.
+- **One Playwright worker.** Every file that uses the test server empties it first, so `playwright.config.ts`
+  now runs one file at a time (`workers: 1`). The suite takes about 20 seconds.
+- **Browser cookies do not move with the server clock.** The browser expires cookies by its own clock, so
+  an end-to-end test cannot show a 30-day session lapsing. That is covered by the server-level tests.

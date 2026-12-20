@@ -1,10 +1,10 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-20, after accounts step 7._
+_Last refreshed: 2026-12-20, after accounts step 8._
 
-- **State:** `main` was level with GitHub and green at `649d78f`; step 7 is committed on top of it and
-  may not be pushed yet, so check `git status`.
+- **State:** step 7 is pushed (`9e7a52f`). Step 8 is committed on top of it and may not be pushed yet, so
+  check `git status`.
 - **Built:** guest play (spec v0.2, 21 scenarios), star points, the CI check that the spec index is
   current, and accounts steps 1 to 6 of 10 (`docs/plans/20261214__plan__accounts.md`, outcome notes at
   its end):
@@ -23,11 +23,14 @@ _Last refreshed: 2026-12-20, after accounts step 7._
      from the guest cookie and Better Auth's session. A seat is held by the account or the guest;
      a signed-in browser keeps its guest seat; each message re-checks the session; sign-out, revoked
      sessions and password resets disconnect the account's sockets.
-- **Tests:** 203 Vitest and 41 Playwright, all passing.
+  8. The test server (`apps/server/e2e/server.ts`): `GET /__test/emails?to=`, a reset that empties
+     accounts, and a clock that moves the global `Date`. Tests in `apps/web/e2e/test-server.e2e.ts`;
+     helpers `emailsTo` and `linkIn`. Playwright now runs with one worker.
+- **Tests:** 203 Vitest and 44 Playwright, all passing.
 - **Spec change this week:** accounts spec is v0.2 (2026-12-17). A reset link has one message for
   expired or used; a confirmation link opened again says the address is already confirmed. Decided with
   the owner, recorded in the spec changelog and the plan.
-- **Not started:** accounts steps 8 to 10.
+- **Not started:** accounts steps 9 and 10.
 - **Waiting on the owner:** whether to shorten game ids from 22 to 14 characters (80 bits). Asked, not
   yet answered. Nothing depends on it.
 - **Worth knowing:** the server refuses to start in production until an email provider exists
@@ -36,19 +39,18 @@ _Last refreshed: 2026-12-20, after accounts step 7._
 
 ## What's next
 In order. The plan has the detail.
-1. **Step 8: the test entry.** `apps/server/e2e/server.ts` needs the memory mailer, `GET
-   /__test/emails?to=`, and `/__test/advance` must move the global `Date` (not stored expiry times), so
-   link, session and lock expiry move together. `/__test/reset` must also empty the database.
-2. **Step 9: the web, in five slices, e2e first.** Create and confirm; sign in and out; forgot and reset;
+1. **Step 9: the web, in five slices, e2e first.** Create and confirm; sign in and out; forgot and reset;
    limits and other-site requests; seats and names. The web sends an identifier containing `@` to the
    email sign-in and any other to the username sign-in. After a sign-in or sign-out the web must open a
    new socket, because a connection keeps the identity it connected with. `route.ts` must read `?token=` and `?error=` from
    the page query as well as the hash. Any 429 shows "Too many attempts, try again later".
-3. **Step 10: close out.** Full gate, a runbook for accounts (including: after upgrading better-auth,
+2. **Step 10: close out.** Full gate, a runbook for accounts (including: after upgrading better-auth,
    regenerate `src/db/auth-schema.ts` with `npx auth@latest generate`), architecture spec updates (the
    driver; protocol exception for Better Auth's endpoints), plan outcome notes.
 
 Later, not yet planned:
+- A `db:studio` script (Drizzle Studio, `drizzle-kit studio`) for browsing the dev database. Offered, not
+  yet asked for.
 - The email provider and a domain to send from, before deployment (open question 1).
 - Saved games and a history of them: the next spec after accounts.
 - Soft deletion of accounts. A lobby for finding a game. A limit on starting games per person.
@@ -73,7 +75,8 @@ Later, not yet planned:
    refuses to start in production until a provider exists.
 2. Foldkit / Effect UI as a frontend experiment.
 3. BDD tooling: @vitest/bdd or Cucumber.js (decide at POC test setup).
-4. Hosting and production database. The code is SQLite-only today (`better-sqlite3`). Moving to
+4. Hosting and production database. The owner has high conviction that PostgreSQL will be the
+   production database (2026-12-20); not yet recorded as decided. The code is SQLite-only today (`better-sqlite3`). Moving to
    PostgreSQL means writing the 5 tables again with Drizzle's Postgres definitions, swapping the
    driver and regenerating the migrations. A host with a persistent disk may keep SQLite sufficient for
    a long time; serverless hosting or a managed database means PostgreSQL. Decide with hosting.

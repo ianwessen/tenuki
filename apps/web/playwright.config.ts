@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts', // keeps these apart from the Vitest tests
   forbidOnly: !!process.env.CI,
+  // The tests that use the test server share it, and each empties it first, so one file runs at a time.
+  workers: 1,
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: [
