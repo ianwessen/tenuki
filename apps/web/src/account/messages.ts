@@ -70,3 +70,30 @@ export function signInMessage(code: string | undefined): string {
       return 'Could not sign in'
   }
 }
+
+export const RESET_SENT = 'If that address has an account, we have sent an email'
+export const LINK_USED = 'This link has expired or has already been used'
+
+/** What a request for a reset email says. The same whether or not the address has an account. */
+export const forgotMessage = (code: string | undefined): string =>
+  code === 'TOO_MANY_ATTEMPTS' ? TOO_MANY : RESET_SENT
+
+/** What to tell a person whose new password could not be set. */
+export function resetPasswordMessage(code: string | undefined): string {
+  switch (code) {
+    case 'INVALID_TOKEN':
+      return LINK_USED
+    case 'PASSWORD_TOO_SHORT':
+      return 'Passwords are at least 8 characters'
+    case 'PASSWORD_TOO_LONG':
+      return 'Passwords are at most 128 characters'
+    case 'TOO_MANY_ATTEMPTS':
+      return TOO_MANY
+    default:
+      return 'Could not change the password'
+  }
+}
+
+/** A reset link is used with its token. One that came back with an error, or with none, is no use. */
+export const resetView = (token: string | null, error: string | null): 'form' | 'unusable' =>
+  token && !error ? 'form' : 'unusable'

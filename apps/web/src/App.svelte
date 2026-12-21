@@ -4,6 +4,8 @@
   import { currentAccount, signOut, type Account } from './account/client.ts'
   import Confirmed from './account/Confirmed.svelte'
   import CreateAccount from './account/CreateAccount.svelte'
+  import ForgotPassword from './account/ForgotPassword.svelte'
+  import ResetPassword from './account/ResetPassword.svelte'
   import SignIn from './account/SignIn.svelte'
   import LocalGame from './LocalGame.svelte'
   import OnlineGame from './online/OnlineGame.svelte'
@@ -42,6 +44,10 @@
   <CreateAccount />
 {:else if route.screen === 'sign-in'}
   <SignIn onsignedin={signedIn} />
+{:else if route.screen === 'forgot-password'}
+  <ForgotPassword />
+{:else if route.screen === 'reset-password'}
+  <ResetPassword token={route.token} error={route.error} />
 {:else if route.screen === 'confirmed'}
   <Confirmed error={route.error} {account} />
 {:else}

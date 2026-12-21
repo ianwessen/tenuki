@@ -40,7 +40,8 @@ const signedInAs = (page: Page, username: string) =>
   expect(page.getByTestId('account')).toHaveText(username)
 
 const notSignedIn = async (page: Page) => {
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  const header = page.getByRole('navigation', { name: 'Account' })
+  await expect(header.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
   await expect(page.getByTestId('account')).toHaveCount(0)
 }
 
@@ -218,4 +219,82 @@ test('Signing out', async ({ page }) => {
   await notSignedIn(page)
   await page.reload()
   await notSignedIn(page)
+})
+
+const RESET_SENT = 'If that address has an account, we have sent an email'
+const LINK_USED = 'This link has expired or has already been used'
+
+/** Asks for a password reset on the forgot-password page. */
+async function askForReset(page: Page, email = 'ana@example.com') {
+  await page.goto('/') // leaves any earlier form behind
+  await page.goto('/#/forgot-password')
+  await page.getByLabel('Email address').fill(email)
+  await page.getByRole('button', { name: 'Send reset email', exact: true }).click()
+}
+
+/** On the page a reset link opens, chooses a new password. */
+async function chooseNewPassword(page: Page, password: string) {
+  await page.getByLabel('New password').fill(password)
+  await page.getByRole('button', { name: 'Choose new password', exact: true }).click()
+}
+
+test('Resetting a password', async ({ page }) => {
+  await confirmedAccountSignedOut(page)
+
+  await askForReset(page)
+  await expect(page.getByText(RESET_SENT)).toBeVisible()
+
+  await page.goto(await newestLink(page))
+  await chooseNewPassword(page, 'a brand new password')
+  await expect(page.getByText('Your password has been changed')).toBeVisible()
+
+  await signIn(page, 'Ana_9', 'a brand new password')
+  await signedInAs(page, 'Ana_9')
+  await signOut(page)
+  await signIn(page, 'Ana_9', GOOD)
+  await expect(page.getByText(WRONG)).toBeVisible()
+  await notSignedIn(page)
+})
+
+test('A reset signs out every browser', async ({ page, browser }) => {
+  await confirmedAccount(page)
+  await signedInAs(page, 'Ana_9')
+  const other = await browser.newContext()
+  const second = await other.newPage()
+  await signIn(second, 'Ana_9')
+  await signedInAs(second, 'Ana_9')
+
+  await askForReset(second)
+  await second.goto(await newestLink(second))
+  await chooseNewPassword(second, 'a brand new password')
+  await expect(second.getByText('Your password has been changed')).toBeVisible()
+
+  await page.reload()
+  await notSignedIn(page)
+  await second.reload()
+  await notSignedIn(second)
+  await other.close()
+})
+
+test('A reset link works once and for an hour', async ({ page }) => {
+  await confirmedAccountSignedOut(page)
+  await askForReset(page)
+  const link = await newestLink(page)
+  await page.goto(link)
+  await chooseNewPassword(page, 'a brand new password')
+  await expect(page.getByText('Your password has been changed')).toBeVisible()
+
+  await page.goto(link)
+  await expect(page.getByText(LINK_USED)).toBeVisible()
+  // A new reset email is offered.
+  await page.getByLabel('Email address').fill('ana@example.com')
+  await page.getByRole('button', { name: 'Send reset email', exact: true }).click()
+  await expect(page.getByText(RESET_SENT)).toBeVisible()
+  await expect.poll(async () => (await emailsTo(page.request, 'ana@example.com')).length).toBe(3)
+
+  const later = await newestLink(page)
+  await advanceClock(page.request, 61 * 60 * 1000)
+  await page.goto(later)
+  await expect(page.getByText(LINK_USED)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Send reset email', exact: true })).toBeVisible()
 })

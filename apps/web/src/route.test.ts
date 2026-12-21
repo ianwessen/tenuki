@@ -31,6 +31,31 @@ describe('parseRoute for accounts', () => {
     expect(parseRoute('#/sign-in')).toEqual({ screen: 'sign-in' })
   })
 
+  it('shows the forgot-password form', () => {
+    expect(parseRoute('#/forgot-password')).toEqual({ screen: 'forgot-password' })
+  })
+
+  it('reads the token a reset link came back with from the page query, before the #', () => {
+    expect(parseRoute('#/reset-password', '?token=abc123')).toEqual({
+      screen: 'reset-password',
+      token: 'abc123',
+      error: null,
+    })
+  })
+
+  it('reads the error a reset link came back with, and copes with neither', () => {
+    expect(parseRoute('#/reset-password', '?error=INVALID_TOKEN')).toEqual({
+      screen: 'reset-password',
+      token: null,
+      error: 'INVALID_TOKEN',
+    })
+    expect(parseRoute('#/reset-password')).toEqual({
+      screen: 'reset-password',
+      token: null,
+      error: null,
+    })
+  })
+
   it('shows where a confirmation link lands, with no error when it worked', () => {
     expect(parseRoute('#/confirmed')).toEqual({ screen: 'confirmed', error: null })
     expect(parseRoute('#/confirmed', '')).toEqual({ screen: 'confirmed', error: null })

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   confirmedView,
+  forgotMessage,
   isEmailAddress,
   resendMessage,
+  resetPasswordMessage,
+  resetView,
   signInMessage,
   signUpMessage,
 } from './messages.ts'
@@ -98,5 +101,48 @@ describe('isEmailAddress', () => {
     expect(isEmailAddress('ana@example.com')).toBe(true)
     expect(isEmailAddress('Ana_9')).toBe(false)
     expect(isEmailAddress('')).toBe(false)
+  })
+})
+
+describe('forgotMessage', () => {
+  const SENT = 'If that address has an account, we have sent an email'
+
+  it('says the same thing whatever the server answered, except when it refused', () => {
+    expect(forgotMessage(undefined)).toBe(SENT)
+    expect(forgotMessage('SOMETHING_NEW')).toBe(SENT)
+  })
+
+  it('says too many attempts for a refused request', () => {
+    expect(forgotMessage('TOO_MANY_ATTEMPTS')).toBe('Too many attempts, try again later')
+  })
+})
+
+describe('resetPasswordMessage', () => {
+  it('says a link that is used or expired is so, in one message', () => {
+    expect(resetPasswordMessage('INVALID_TOKEN')).toBe(
+      'This link has expired or has already been used',
+    )
+  })
+
+  it('says the password rules', () => {
+    expect(resetPasswordMessage('PASSWORD_TOO_SHORT')).toBe('Passwords are at least 8 characters')
+    expect(resetPasswordMessage('PASSWORD_TOO_LONG')).toBe('Passwords are at most 128 characters')
+  })
+
+  it('says too many attempts, and otherwise that it could not change the password', () => {
+    expect(resetPasswordMessage('TOO_MANY_ATTEMPTS')).toBe('Too many attempts, try again later')
+    expect(resetPasswordMessage(undefined)).toBe('Could not change the password')
+  })
+})
+
+describe('resetView', () => {
+  it('shows the form for a link that came with a token and no error', () => {
+    expect(resetView('abc', null)).toBe('form')
+  })
+
+  it('says the link is no good when it came with an error, or with nothing', () => {
+    expect(resetView(null, 'INVALID_TOKEN')).toBe('unusable')
+    expect(resetView('abc', 'INVALID_TOKEN')).toBe('unusable')
+    expect(resetView(null, null)).toBe('unusable')
   })
 })

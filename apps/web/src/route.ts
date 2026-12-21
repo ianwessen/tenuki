@@ -3,6 +3,9 @@ export type Route =
   | { screen: 'game'; gameId: string }
   | { screen: 'create-account' }
   | { screen: 'sign-in' }
+  | { screen: 'forgot-password' }
+  /** Where the link in a reset email comes back to: with a `token` to use, or an `error`. */
+  | { screen: 'reset-password'; token: string | null; error: string | null }
   /** Where the link in a confirmation email comes back to. `error` is what the link reported. */
   | { screen: 'confirmed'; error: string | null }
 
@@ -18,6 +21,11 @@ export function parseRoute(hash: string, search = ''): Route {
   if (gameId) return { screen: 'game', gameId }
   if (hash === '#/create-account') return { screen: 'create-account' }
   if (hash === '#/sign-in') return { screen: 'sign-in' }
+  if (hash === '#/forgot-password') return { screen: 'forgot-password' }
+  if (hash === '#/reset-password') {
+    const query = new URLSearchParams(search)
+    return { screen: 'reset-password', token: query.get('token'), error: query.get('error') }
+  }
   if (hash === '#/confirmed')
     return { screen: 'confirmed', error: new URLSearchParams(search).get('error') }
   return { screen: 'local' }

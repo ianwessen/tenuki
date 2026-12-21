@@ -47,6 +47,7 @@
   {#if unconfirmed}
     <ResendConfirmation initialEmail={isEmailAddress(identifier) ? identifier.trim() : ''} />
   {/if}
+  <a class="text-sm text-stone-700 underline" href="#/forgot-password">Forgot your password?</a>
   <a class="text-sm text-stone-700 underline" href="#/create-account">Create account</a>
   <a class="text-sm text-stone-700 underline" href="#/">Back to the game</a>
 </main>

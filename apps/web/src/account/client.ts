@@ -58,6 +58,21 @@ export async function signIn(identifier: string, password: string): Promise<Outc
   return error ? { ok: false, code: error.code } : { ok: true }
 }
 
+/** Where the link in a reset email comes back to. */
+const resetAddress = () => `${location.origin}/#/reset-password`
+
+/** Asks for a reset email. The answer is the same whether or not the address has an account. */
+export async function requestReset(email: string): Promise<Outcome> {
+  const { error } = await client.requestPasswordReset({ email, redirectTo: resetAddress() })
+  return error ? { ok: false, code: error.code } : { ok: true }
+}
+
+/** Sets a new password with the token from a reset link. */
+export async function resetPassword(token: string, newPassword: string): Promise<Outcome> {
+  const { error } = await client.resetPassword({ token, newPassword })
+  return error ? { ok: false, code: error.code } : { ok: true }
+}
+
 export async function signOut(): Promise<void> {
   await client.signOut()
 }
