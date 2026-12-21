@@ -1,0 +1,54 @@
+// The words the person sees. The server's codes are mapped here, so the spec's wording is in one place.
+// Spec: docs/specs/accounts.spec.md.
+
+const USERNAME_RULES = 'Usernames are 3 to 20 letters, digits or underscores'
+
+export const TOO_MANY = 'Too many attempts, try again later'
+
+/**
+ * What to tell a person whose account could not be created. `code` is the server's reason.
+ * A reserved name comes back as an invalid one, so a name made only of allowed characters
+ * that is "invalid" can only be reserved.
+ */
+export function signUpMessage(code: string | undefined, username: string): string {
+  switch (code) {
+    case 'USERNAME_TOO_SHORT':
+    case 'USERNAME_TOO_LONG':
+      return USERNAME_RULES
+    case 'INVALID_USERNAME':
+      return /^[A-Za-z0-9_]+$/.test(username) ? 'That username is not available' : USERNAME_RULES
+    case 'USERNAME_IS_ALREADY_TAKEN':
+      return 'That username is not available'
+    case 'PASSWORD_TOO_SHORT':
+      return 'Passwords are at least 8 characters'
+    case 'PASSWORD_TOO_LONG':
+      return 'Passwords are at most 128 characters'
+    case 'TOO_MANY_ATTEMPTS':
+      return TOO_MANY
+    default:
+      return 'Could not create the account'
+  }
+}
+
+export const CHECK_YOUR_EMAIL = 'Check your email to confirm your account'
+
+/** What a confirmation link's landing page shows. */
+export type ConfirmedView = 'waiting' | 'expired' | 'invalid' | 'confirmed' | 'already-confirmed'
+
+/**
+ * `error` is what the link came back with. `account` is who is signed in now: undefined until known.
+ * A link that worked signs the person in. If nobody is signed in, the address was confirmed before.
+ */
+export function confirmedView(
+  error: string | null,
+  account: { username: string } | null | undefined,
+): ConfirmedView {
+  if (error === 'TOKEN_EXPIRED') return 'expired'
+  if (error) return 'invalid'
+  if (account === undefined) return 'waiting'
+  return account ? 'confirmed' : 'already-confirmed'
+}
+
+/** What to tell a person whose request for another confirmation email did not go. */
+export const resendMessage = (code: string | undefined): string =>
+  code === 'TOO_MANY_ATTEMPTS' ? TOO_MANY : 'Could not send the email'

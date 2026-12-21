@@ -22,6 +22,31 @@ describe('parseRoute', () => {
   })
 })
 
+describe('parseRoute for accounts', () => {
+  it('shows the create-account form', () => {
+    expect(parseRoute('#/create-account')).toEqual({ screen: 'create-account' })
+  })
+
+  it('shows where a confirmation link lands, with no error when it worked', () => {
+    expect(parseRoute('#/confirmed')).toEqual({ screen: 'confirmed', error: null })
+    expect(parseRoute('#/confirmed', '')).toEqual({ screen: 'confirmed', error: null })
+  })
+
+  it('reads the error a link came back with from the page query, before the #', () => {
+    expect(parseRoute('#/confirmed', '?error=TOKEN_EXPIRED')).toEqual({
+      screen: 'confirmed',
+      error: 'TOKEN_EXPIRED',
+    })
+  })
+
+  it('ignores a query on the other screens', () => {
+    expect(parseRoute('#/create-account', '?error=TOKEN_EXPIRED')).toEqual({
+      screen: 'create-account',
+    })
+    expect(parseRoute('', '?error=TOKEN_EXPIRED')).toEqual({ screen: 'local' })
+  })
+})
+
 describe('gameLink', () => {
   it('builds the invite link that parseRoute reads back', () => {
     const link = gameLink('http://localhost:4173', 'abc-123_X')
