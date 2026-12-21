@@ -314,3 +314,11 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   and it passed even with the other site allowed, because Chromium blocks a page that is not local from
   calling `localhost` whatever our server says. So that test sends the request with the other site's
   `Origin` header and checks that the server answers 403 and sets no cookie.
+- **Step 9, slice 5 (seats and names), and the end of step 9.** The only web change is two lines on the game
+  screen, "Black: Ana_9" and "White: Guest" (nothing after the colour for an empty seat). The other three
+  scenarios passed as soon as they were written, because the server already holds seats by identity and
+  the web already leaves the game screen on a sign-in or sign-out, which closes the old connection and
+  opens a new one when a game is opened again. They were checked by breaking things: the account
+  forgetting its guest cookie (fails "A guest game stays a guest game"), sessions ignored (fails all four),
+  and a sign-out that does not tell the server (fails "Signing out gives up the seat"). All 25 scenarios
+  now have a Playwright test with the spec's name, in `apps/web/e2e/accounts.e2e.ts`.

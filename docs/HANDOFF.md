@@ -1,17 +1,16 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-20, after accounts step 9 slice 4._
+_Last refreshed: 2026-12-20, after accounts step 9 (the web) was finished._
 
-- **State:** pushed through `d092a84` (slice 3). Slice 4 is committed locally; check `git status` and
-  `git log`.
+- **State:** step 9 is finished and committed. Slices 1 to 4 are pushed (`b942e46`); slice 5 is committed
+  with the push of this refresh. Check `git status` and `git log`.
 - **Built:** guest play (spec v0.2, 21 scenarios), star points, the CI check that the spec index is
   current, game ids of 10 letters and digits (ADR 20261220), `npm run db:studio` to browse the dev
-  database, and accounts steps 1 to 8 of 10 and step 9 slices 1 to 4 of 5 (create and confirm; sign in with an email or a username,
-  wrong details, unconfirmed, stay signed in, sign out; forgot and reset; limits, nothing given away,
-  other sites: header, `#/create-account`,
-  `#/confirmed`, `#/sign-in`, `#/forgot-password`, `#/reset-password`) (`docs/plans/20261214__plan__accounts.md`, outcome notes at
-  its end):
+  database, and accounts steps 1 to 9 of 10: the whole web side (header, `#/create-account`,
+  `#/confirmed`, `#/sign-in`, `#/forgot-password`, `#/reset-password`, names of the players on a game).
+  The accounts spec has 25 scenarios and every one has a Playwright test of the same name
+  (`docs/plans/20261214__plan__accounts.md`, outcome notes at its end):
   1. Database layer: `openDatabase`, SQLite through `better-sqlite3` and Drizzle, migrations
      `0000_attempts` and `0001_accounts`.
   2. `Mailer` (`mail.ts`): a console mailer for development and a memory mailer for tests.
@@ -30,12 +29,11 @@ _Last refreshed: 2026-12-20, after accounts step 9 slice 4._
   8. The test server (`apps/server/e2e/server.ts`): `GET /__test/emails?to=`, a reset that empties
      accounts, and a clock that moves the global `Date`. Tests in `apps/web/e2e/test-server.e2e.ts`;
      helpers `emailsTo` and `linkIn`. Playwright now runs with one worker.
-- **Tests:** 242 Vitest and 65 Playwright, all passing (`apps/web/e2e/accounts.e2e.ts` has 21 of the 25
-  account scenarios; the other 4 are slice 5).
+- **Tests:** 242 Vitest and 69 Playwright, all passing.
 - **Spec change this week:** accounts spec is v0.2 (2026-12-17). A reset link has one message for
   expired or used; a confirmation link opened again says the address is already confirmed. Decided with
   the owner, recorded in the spec changelog and the plan.
-- **Not started:** accounts step 9 slice 5, and step 10.
+- **Not started:** accounts step 10 (close out).
 - **Waiting on the owner:** nothing is blocking. The domain name is deferred (the owner is struggling to
   find one, 2026-12-20); it is needed only before deployment, for the email provider. Registrar notes:
   Cloudflare Registrar sells at cost (about $9 to $10 a year for `.com`) and needs Cloudflare's
@@ -47,10 +45,9 @@ _Last refreshed: 2026-12-20, after accounts step 9 slice 4._
 
 ## What's next
 In order. The plan has the detail.
-1. **Step 9: the web, in five slices, e2e first.** Slices 1 to 4 are done. Next: seats and names (slice 5).
-   After a sign-in or sign-out the web must open a new socket, because a connection keeps the identity it
-   connected with. `route.ts` reads `?token=` and `?error=` from the page query only: that is where the
-   links put them.
+1. **Walk through the account flows by hand** (the owner's wish): `npm run dev`, then create an account,
+   confirm it from the link the server prints in its terminal (there is no email service yet), sign in
+   and out, reset a password, and play a game as an account against a guest in another browser.
 2. **Step 10: close out.** Full gate, a runbook for accounts (including: after upgrading better-auth,
    regenerate `src/db/auth-schema.ts` with `npx auth@latest generate`), architecture spec updates (the
    driver; protocol exception for Better Auth's endpoints), plan outcome notes.
