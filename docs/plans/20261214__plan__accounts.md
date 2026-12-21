@@ -294,3 +294,10 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   `novalidate`, so the server's rules decide and every refusal is worded the same way. Signing out
   returns to the start screen, so a page about being signed in does not stay up. Installing
   `better-auth` in the web package moved the family from 1.7.30 to 1.7.31 (patch, in range).
+- **Step 9, slice 2 (sign in and out).** `#/sign-in` takes one field for an email address or a username:
+  an `@` means email, because a username cannot contain one. Wrong details come back under two codes
+  (`INVALID_EMAIL_OR_PASSWORD`, `INVALID_USERNAME_OR_PASSWORD`) and the web gives both the one message.
+  An unconfirmed account gets "Confirm your email address first" and the same form as an expired link
+  (`ResendConfirmation`), with the address filled in when that is what was typed and asked for when it
+  was a username. "Staying signed in" and "Signing out" passed as soon as the tests were written,
+  because slice 1 already built them; the sign-out test fails if the server is not told.
