@@ -301,3 +301,9 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   (`ResendConfirmation`), with the address filled in when that is what was typed and asked for when it
   was a username. "Staying signed in" and "Signing out" passed as soon as the tests were written,
   because slice 1 already built them; the sign-out test fails if the server is not told.
+- **Step 9, slice 3 (forgot and reset).** The reset link comes back to `#/reset-password` with `?token=`
+  or `?error=INVALID_TOKEN` in the page query, before the `#`. It is not inside the `#`, so `route.ts` reads
+  only the query. A request for a reset shows the same notice whatever the server answered (only a
+  refusal for too many requests shows a different message). A link that is used, expired, missing its
+  token or carrying an error shows one message and the form for a new reset email. The "signs out every
+  browser" test fails if the server stops revoking sessions on a reset.
