@@ -284,3 +284,13 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   now runs one file at a time (`workers: 1`). The suite takes about 20 seconds.
 - **Browser cookies do not move with the server clock.** The browser expires cookies by its own clock, so
   an end-to-end test cannot show a 30-day session lapsing. That is covered by the server-level tests.
+- **Step 9, slice 1 (create and confirm).** `apps/web/src/account/client.ts` is the web's one module for
+  accounts (Better Auth's client; failures come back as values). `messages.ts` holds the spec's wording
+  and maps the server's codes to it (unit tested). Two things the server's codes do not say, which the
+  web works out: a reserved name arrives as `INVALID_USERNAME`, the same as a name with bad characters,
+  so the web says "not available" when the name is made only of allowed characters; and a reopened
+  confirmation link looks like any success, so the web says "already confirmed" when the link worked
+  and nobody is signed in. The expired page cannot know the address, so it asks for it. The forms use
+  `novalidate`, so the server's rules decide and every refusal is worded the same way. Signing out
+  returns to the start screen, so a page about being signed in does not stay up. Installing
+  `better-auth` in the web package moved the family from 1.7.30 to 1.7.31 (patch, in range).

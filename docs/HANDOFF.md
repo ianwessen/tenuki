@@ -1,14 +1,14 @@
 # Handoff notes (assembled 2026-12-09)
 
 ## Where we stopped
-_Last refreshed: 2026-12-20, after short game ids and the domain deferral._
+_Last refreshed: 2026-12-20, after accounts step 9 slice 1._
 
-- **State:** step 8 is pushed (`3744b4c`). Three later commits are local until the owner says to push:
-  `db:studio` (`721caf0`), the short game ids ADR (`0828b18`) and the change itself (`7026edf`). Check
-  `git status`.
+- **State:** pushed through `6e06266` (CI green). Two commits are local until the owner says to push:
+  `better-auth` added to the web package (`c2e187e`) and step 9 slice 1 (`765655e`). Check `git status`.
 - **Built:** guest play (spec v0.2, 21 scenarios), star points, the CI check that the spec index is
   current, game ids of 10 letters and digits (ADR 20261220), `npm run db:studio` to browse the dev
-  database, and accounts steps 1 to 8 of 10 (`docs/plans/20261214__plan__accounts.md`, outcome notes at
+  database, and accounts steps 1 to 8 of 10 and step 9 slice 1 of 5 (create an account and confirm it: header,
+  `#/create-account`, `#/confirmed`, sign-out) (`docs/plans/20261214__plan__accounts.md`, outcome notes at
   its end):
   1. Database layer: `openDatabase`, SQLite through `better-sqlite3` and Drizzle, migrations
      `0000_attempts` and `0001_accounts`.
@@ -28,11 +28,13 @@ _Last refreshed: 2026-12-20, after short game ids and the domain deferral._
   8. The test server (`apps/server/e2e/server.ts`): `GET /__test/emails?to=`, a reset that empties
      accounts, and a clock that moves the global `Date`. Tests in `apps/web/e2e/test-server.e2e.ts`;
      helpers `emailsTo` and `linkIn`. Playwright now runs with one worker.
-- **Tests:** 211 Vitest and 44 Playwright, all passing.
+- **Tests:** 226 Vitest and 52 Playwright, all passing (`apps/web/e2e/accounts.e2e.ts` has the first 8
+  account scenarios).
 - **Spec change this week:** accounts spec is v0.2 (2026-12-17). A reset link has one message for
   expired or used; a confirmation link opened again says the address is already confirmed. Decided with
   the owner, recorded in the spec changelog and the plan.
-- **Not started:** accounts steps 9 and 10.
+- **Not started:** accounts step 9 slices 2 to 5, and step 10. The header's "Sign in" link points at
+  `#/sign-in`, which does not exist yet (slice 2).
 - **Waiting on the owner:** nothing is blocking. The domain name is deferred (the owner is struggling to
   find one, 2026-12-20); it is needed only before deployment, for the email provider. Registrar notes:
   Cloudflare Registrar sells at cost (about $9 to $10 a year for `.com`) and needs Cloudflare's
@@ -44,8 +46,8 @@ _Last refreshed: 2026-12-20, after short game ids and the domain deferral._
 
 ## What's next
 In order. The plan has the detail.
-1. **Step 9: the web, in five slices, e2e first.** Create and confirm; sign in and out; forgot and reset;
-   limits and other-site requests; seats and names. The web sends an identifier containing `@` to the
+1. **Step 9: the web, in five slices, e2e first.** Slice 1 (create and confirm) is done. Next: sign in
+   and out (slice 2); forgot and reset; limits and other-site requests; seats and names. The web sends an identifier containing `@` to the
    email sign-in and any other to the username sign-in. After a sign-in or sign-out the web must open a
    new socket, because a connection keeps the identity it connected with. `route.ts` must read `?token=` and `?error=` from
    the page query as well as the hash. Any 429 shows "Too many attempts, try again later".
