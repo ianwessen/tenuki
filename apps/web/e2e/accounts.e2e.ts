@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { advanceClock, emailsTo, linkIn, resetServer } from './helpers.ts'
+import { advanceClock, emailsTo, linkIn, resetServer, SERVER_URL } from './helpers.ts'
 
 // Spec: docs/specs/accounts.spec.md. One test for each scenario, with the scenario's name.
 
@@ -297,4 +297,68 @@ test('A reset link works once and for an hour', async ({ page }) => {
   await page.goto(later)
   await expect(page.getByText(LINK_USED)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send reset email', exact: true })).toBeVisible()
+})
+
+const TOO_MANY = 'Too many attempts, try again later'
+
+test('Too many failed attempts', async ({ page }) => {
+  await confirmedAccountSignedOut(page)
+  // Each attempt waits for its answer, so the five are counted in order.
+  for (const attempt of [1, 2, 3, 4, 5]) {
+    await signIn(page, 'Ana_9', `a wrong password ${attempt}`)
+    await expect(page.getByText(WRONG)).toBeVisible()
+  }
+
+  await signIn(page, 'Ana_9')
+  await expect(page.getByText(TOO_MANY)).toBeVisible()
+  await notSignedIn(page)
+
+  await advanceClock(page.request, 16 * 60 * 1000)
+  await signIn(page, 'Ana_9')
+  await signedInAs(page, 'Ana_9')
+})
+
+test('Too many reset requests', async ({ page }) => {
+  for (const request of [1, 2, 3]) {
+    await askForReset(page, 'nobody@example.com')
+    await expect(page.getByText(RESET_SENT), `request ${request}`).toBeVisible()
+  }
+
+  await askForReset(page, 'nobody@example.com')
+
+  await expect(page.getByText(TOO_MANY)).toBeVisible()
+  await expect(page.getByText(RESET_SENT)).toHaveCount(0)
+})
+
+test('Nothing is given away', async ({ page }) => {
+  await confirmedAccountSignedOut(page, { email: 'ana@example.com', username: 'Ana_9' })
+
+  await askForReset(page, 'ana@example.com')
+  const known = await page.getByRole('status').innerText()
+  await askForReset(page, 'nobody@example.com')
+  await expect(page.getByText(RESET_SENT)).toBeVisible()
+  expect(await page.getByRole('status').innerText()).toBe(known)
+  expect(await emailsTo(page.request, 'nobody@example.com')).toEqual([])
+
+  await createAccount(page, { email: 'ana@example.com', username: 'someone_else' })
+  await expect(page.getByText('Check your email to confirm your account')).toBeVisible()
+  await expect
+    .poll(async () => (await emailsTo(page.request, 'ana@example.com')).map((m) => m.subject))
+    .toContain('Someone tried to create a Tenuki account with your address')
+})
+
+test('An account action from another site is refused', async ({ page }) => {
+  await confirmedAccountSignedOut(page)
+  // A page on another site asks to sign in as the account. A browser would also stop such a call
+  // by itself, so this sends it as that page's script would, with that site as the origin, and
+  // checks that the server refuses it on its own.
+  const attempt = await page.request.post(`${SERVER_URL}/api/auth/sign-in/email`, {
+    headers: { origin: 'http://evil.example' },
+    data: { email: 'ana@example.com', password: GOOD },
+  })
+
+  expect(attempt.status()).toBe(403)
+  expect(attempt.headers()['set-cookie']).toBeUndefined()
+  await page.goto('/')
+  await notSignedIn(page)
 })
