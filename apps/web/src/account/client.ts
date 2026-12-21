@@ -2,6 +2,7 @@
 // are not repeated by hand. Failures are returned as values.
 import { createAuthClient } from 'better-auth/client'
 import { usernameClient } from 'better-auth/client/plugins'
+import { isEmailAddress } from './messages.ts'
 
 const SERVER_URL: string = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:3000'
 
@@ -46,6 +47,14 @@ export async function signUp(details: {
 /** Asks for another confirmation email. The answer is the same whether or not the address has an account. */
 export async function sendConfirmation(email: string): Promise<Outcome> {
   const { error } = await client.sendVerificationEmail({ email, callbackURL: confirmedAddress() })
+  return error ? { ok: false, code: error.code } : { ok: true }
+}
+
+/** Signs in with an email address or a username, whichever the person typed. */
+export async function signIn(identifier: string, password: string): Promise<Outcome> {
+  const { error } = isEmailAddress(identifier)
+    ? await client.signIn.email({ email: identifier, password })
+    : await client.signIn.username({ username: identifier, password })
   return error ? { ok: false, code: error.code } : { ok: true }
 }
 

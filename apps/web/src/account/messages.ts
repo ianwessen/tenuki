@@ -52,3 +52,21 @@ export function confirmedView(
 /** What to tell a person whose request for another confirmation email did not go. */
 export const resendMessage = (code: string | undefined): string =>
   code === 'TOO_MANY_ATTEMPTS' ? TOO_MANY : 'Could not send the email'
+
+/** Signing in takes an email address or a username. An email address has an @, and a username cannot. */
+export const isEmailAddress = (identifier: string): boolean => identifier.includes('@')
+
+/** What to tell a person who could not sign in. Wrong details never say which detail was wrong. */
+export function signInMessage(code: string | undefined): string {
+  switch (code) {
+    case 'INVALID_EMAIL_OR_PASSWORD':
+    case 'INVALID_USERNAME_OR_PASSWORD':
+      return 'Wrong username, email address or password'
+    case 'EMAIL_NOT_VERIFIED':
+      return 'Confirm your email address first'
+    case 'TOO_MANY_ATTEMPTS':
+      return TOO_MANY
+    default:
+      return 'Could not sign in'
+  }
+}

@@ -4,6 +4,7 @@
   import { currentAccount, signOut, type Account } from './account/client.ts'
   import Confirmed from './account/Confirmed.svelte'
   import CreateAccount from './account/CreateAccount.svelte'
+  import SignIn from './account/SignIn.svelte'
   import LocalGame from './LocalGame.svelte'
   import OnlineGame from './online/OnlineGame.svelte'
   import { parseRoute } from './route.ts'
@@ -15,6 +16,11 @@
   // Who is signed in: undefined until the server has been asked.
   let account = $state<Account | null | undefined>(undefined)
   onMount(async () => (account = await currentAccount()))
+
+  async function signedIn() {
+    account = await currentAccount()
+    location.hash = '#/'
+  }
 
   async function signOutNow() {
     await signOut()
@@ -34,6 +40,8 @@
   {/key}
 {:else if route.screen === 'create-account'}
   <CreateAccount />
+{:else if route.screen === 'sign-in'}
+  <SignIn onsignedin={signedIn} />
 {:else if route.screen === 'confirmed'}
   <Confirmed error={route.error} {account} />
 {:else}

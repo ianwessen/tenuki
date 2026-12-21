@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { confirmedView, resendMessage, signUpMessage } from './messages.ts'
+import {
+  confirmedView,
+  isEmailAddress,
+  resendMessage,
+  signInMessage,
+  signUpMessage,
+} from './messages.ts'
 
 const RULES = 'Usernames are 3 to 20 letters, digits or underscores'
 const UNAVAILABLE = 'That username is not available'
@@ -63,5 +69,34 @@ describe('resendMessage', () => {
   it('says too many attempts for a refused request, and otherwise that it could not send', () => {
     expect(resendMessage('TOO_MANY_ATTEMPTS')).toBe('Too many attempts, try again later')
     expect(resendMessage(undefined)).toBe('Could not send the email')
+  })
+})
+
+describe('signInMessage', () => {
+  it('gives one message for every kind of wrong details', () => {
+    const wrong = 'Wrong username, email address or password'
+    expect(signInMessage('INVALID_EMAIL_OR_PASSWORD')).toBe(wrong)
+    expect(signInMessage('INVALID_USERNAME_OR_PASSWORD')).toBe(wrong)
+  })
+
+  it('says to confirm the address first', () => {
+    expect(signInMessage('EMAIL_NOT_VERIFIED')).toBe('Confirm your email address first')
+  })
+
+  it('says too many attempts for a refused request', () => {
+    expect(signInMessage('TOO_MANY_ATTEMPTS')).toBe('Too many attempts, try again later')
+  })
+
+  it('does not guess about anything else', () => {
+    expect(signInMessage(undefined)).toBe('Could not sign in')
+    expect(signInMessage('SOMETHING_NEW')).toBe('Could not sign in')
+  })
+})
+
+describe('isEmailAddress', () => {
+  it('tells an email address from a username by the @', () => {
+    expect(isEmailAddress('ana@example.com')).toBe(true)
+    expect(isEmailAddress('Ana_9')).toBe(false)
+    expect(isEmailAddress('')).toBe(false)
   })
 })

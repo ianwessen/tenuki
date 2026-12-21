@@ -27,6 +27,10 @@ describe('parseRoute for accounts', () => {
     expect(parseRoute('#/create-account')).toEqual({ screen: 'create-account' })
   })
 
+  it('shows the sign-in form', () => {
+    expect(parseRoute('#/sign-in')).toEqual({ screen: 'sign-in' })
+  })
+
   it('shows where a confirmation link lands, with no error when it worked', () => {
     expect(parseRoute('#/confirmed')).toEqual({ screen: 'confirmed', error: null })
     expect(parseRoute('#/confirmed', '')).toEqual({ screen: 'confirmed', error: null })

@@ -2,6 +2,7 @@ export type Route =
   | { screen: 'local' }
   | { screen: 'game'; gameId: string }
   | { screen: 'create-account' }
+  | { screen: 'sign-in' }
   /** Where the link in a confirmation email comes back to. `error` is what the link reported. */
   | { screen: 'confirmed'; error: string | null }
 
@@ -16,6 +17,7 @@ export function parseRoute(hash: string, search = ''): Route {
   const gameId = GAME.exec(hash)?.[1]
   if (gameId) return { screen: 'game', gameId }
   if (hash === '#/create-account') return { screen: 'create-account' }
+  if (hash === '#/sign-in') return { screen: 'sign-in' }
   if (hash === '#/confirmed')
     return { screen: 'confirmed', error: new URLSearchParams(search).get('error') }
   return { screen: 'local' }

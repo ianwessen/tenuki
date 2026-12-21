@@ -127,3 +127,95 @@ test('Passwords are checked', async ({ page }) => {
   await notSignedIn(page)
   expect(await emailsTo(page.request, 'ana@example.com')).toEqual([])
 })
+
+/** Fills in the sign-in form and sends it. */
+async function signIn(page: Page, identifier: string, password = GOOD) {
+  await page.goto('/') // leaves any earlier form behind
+  await page.goto('/#/sign-in')
+  await page.getByLabel('Email address or username').fill(identifier)
+  await page.getByLabel('Password').fill(password)
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+}
+
+/** A confirmed account that nobody is signed in to. */
+async function confirmedAccountSignedOut(page: Page, details: Details = {}) {
+  await confirmedAccount(page, details)
+  await signOut(page)
+  await notSignedIn(page)
+}
+
+const WRONG = 'Wrong username, email address or password'
+
+test('Signing in before confirming', async ({ page }) => {
+  await createAccount(page)
+  await expect(page.getByText('Check your email to confirm your account')).toBeVisible()
+
+  await signIn(page, 'ana@example.com')
+
+  await expect(page.getByText('Confirm your email address first')).toBeVisible()
+  await notSignedIn(page)
+  // Another email is offered, whether the person typed the address or a username.
+  await page.getByLabel('Email address', { exact: true }).fill('ana@example.com')
+  await page.getByRole('button', { name: 'Send a new confirmation email' }).click()
+  await expect(page.getByText('Check your email to confirm your account')).toBeVisible()
+  await expect.poll(async () => (await emailsTo(page.request, 'ana@example.com')).length).toBe(2)
+})
+
+test('Signing in with an email address', async ({ page }) => {
+  await confirmedAccountSignedOut(page, { email: 'ana@example.com', username: 'Ana_9' })
+
+  await signIn(page, 'ana@example.com')
+
+  await signedInAs(page, 'Ana_9')
+})
+
+test('Signing in with a username', async ({ page }) => {
+  await confirmedAccountSignedOut(page, { email: 'ana@example.com', username: 'Ana_9' })
+
+  await signIn(page, 'Ana_9')
+
+  await signedInAs(page, 'Ana_9')
+})
+
+test('Wrong details', async ({ page }) => {
+  await confirmedAccountSignedOut(page)
+
+  await signIn(page, 'Ana_9', 'a wrong password')
+  await expect(page.getByText(WRONG)).toBeVisible()
+  await notSignedIn(page)
+
+  await signIn(page, 'nobody_here', 'any password at all')
+  await expect(page.getByText(WRONG)).toBeVisible()
+
+  await signIn(page, 'nobody@example.com', 'any password at all')
+  await expect(page.getByText(WRONG)).toBeVisible()
+  await notSignedIn(page)
+})
+
+test('Staying signed in', async ({ page, browser }) => {
+  await confirmedAccount(page)
+  await signedInAs(page, 'Ana_9')
+
+  await page.reload()
+  await signedInAs(page, 'Ana_9')
+
+  // Closing the browser keeps what the browser keeps: its stored cookies, not its open session.
+  const stored = await page.context().storageState()
+  await page.context().close()
+  const reopened = await browser.newContext({ storageState: stored })
+  const again = await reopened.newPage()
+  await again.goto('/')
+  await signedInAs(again, 'Ana_9')
+  await reopened.close()
+})
+
+test('Signing out', async ({ page }) => {
+  await confirmedAccount(page)
+  await signedInAs(page, 'Ana_9')
+
+  await signOut(page)
+
+  await notSignedIn(page)
+  await page.reload()
+  await notSignedIn(page)
+})
