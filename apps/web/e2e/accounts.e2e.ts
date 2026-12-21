@@ -1,13 +1,30 @@
-import { expect, test, type Page } from '@playwright/test'
-import { advanceClock, emailsTo, linkIn, resetServer, SERVER_URL } from './helpers.ts'
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test'
+import {
+  advanceClock,
+  button,
+  emailsTo,
+  linkIn,
+  newGuest,
+  point,
+  resetServer,
+  SERVER_URL,
+  status,
+  stone,
+} from './helpers.ts'
 
 // Spec: docs/specs/accounts.spec.md. One test for each scenario, with the scenario's name.
 
 const HOUR = 60 * 60 * 1000
 const GOOD = 'a good password'
 
+const openContexts: BrowserContext[] = []
+
 test.beforeEach(async ({ request }) => {
   await resetServer(request)
+})
+
+test.afterEach(async () => {
+  await Promise.all(openContexts.splice(0).map((context) => context.close()))
 })
 
 type Details = { email?: string; username?: string; password?: string }
@@ -361,4 +378,107 @@ test('An account action from another site is refused', async ({ page }) => {
   expect(attempt.headers()['set-cookie']).toBeUndefined()
   await page.goto('/')
   await notSignedIn(page)
+})
+
+// Playing as an account. Each person is a browser of their own, with their own cookies.
+
+const inviteLink = (page: Page) => page.getByTestId('invite-link')
+
+/** A guest in a browser of their own. */
+async function guest(browser: Browser): Promise<Page> {
+  const { context, page } = await newGuest(browser)
+  openContexts.push(context)
+  return page
+}
+
+/** Someone with a confirmed account, signed in in a browser of their own. */
+async function signedInPlayer(browser: Browser, details: Details = {}): Promise<Page> {
+  const { page } = await guest(browser).then(async (page) => ({ page }))
+  await confirmedAccount(page, details)
+  await signedInAs(page, details.username ?? 'Ana_9')
+  return page
+}
+
+/** Starts a game and answers with its invite link. */
+async function startGame(page: Page): Promise<string> {
+  await page.goto('/')
+  await button(page, 'Play a friend online').click()
+  await expect(inviteLink(page)).toBeVisible()
+  return inviteLink(page).inputValue()
+}
+
+const player = (page: Page, color: 'black' | 'white') => page.getByTestId(`player-${color}`)
+
+test('Playing as an account', async ({ browser }) => {
+  const ana = await signedInPlayer(browser, { username: 'Ana_9' })
+  const ben = await guest(browser)
+
+  const link = await startGame(ana)
+  await ben.goto(link)
+  await expect(status(ben)).toHaveText("Black's turn")
+
+  await expect(player(ben, 'black')).toContainText('Ana_9')
+  await expect(player(ana, 'white')).toContainText('Guest')
+})
+
+test('Returning to a game from another browser', async ({ browser }) => {
+  const ana = await signedInPlayer(browser, { username: 'Ana_9' })
+  const ben = await guest(browser)
+  const link = await startGame(ana)
+  await ben.goto(link)
+  await expect(status(ben)).toHaveText("Black's turn")
+  await point(ana, 1, 0).click()
+  await expect(stone(ana, 1, 0)).toBeVisible()
+
+  const second = await guest(browser)
+  await signIn(second, 'Ana_9')
+  await signedInAs(second, 'Ana_9')
+  await second.goto(link)
+
+  await expect(second.getByTestId('seat')).toHaveText('You are Black')
+  await expect(stone(second, 1, 0)).toBeVisible()
+  await expect(status(second)).toHaveText("White's turn")
+})
+
+test('Signing out gives up the seat', async ({ browser }) => {
+  const ana = await signedInPlayer(browser, { username: 'Ana_9' })
+  const ben = await guest(browser)
+  const link = await startGame(ana)
+  await ben.goto(link)
+  await expect(status(ben)).toHaveText("Black's turn")
+
+  await signOut(ana)
+  await notSignedIn(ana)
+  await ana.goto(link)
+
+  await expect(ana.getByText('This game is full')).toBeVisible()
+  await expect(ana.getByTestId('seat')).toHaveCount(0)
+  // Ben's game is as it was.
+  await expect(status(ben)).toHaveText("Black's turn")
+})
+
+test('A guest game stays a guest game', async ({ browser }) => {
+  // An account exists, and this person is a guest in a game in progress.
+  const setup = await signedInPlayer(browser, { username: 'Ana_9' })
+  await signOut(setup)
+  const me = await guest(browser)
+  const ben = await guest(browser)
+  const link = await startGame(me)
+  await ben.goto(link)
+  await expect(status(ben)).toHaveText("Black's turn")
+
+  await signIn(me, 'Ana_9')
+  await signedInAs(me, 'Ana_9')
+  await me.goto(link)
+
+  await expect(me.getByTestId('seat')).toHaveText('You are Black')
+  await expect(player(me, 'black')).toContainText('Guest')
+  await expect(player(ben, 'black')).toContainText('Guest')
+
+  // A game started now is held by the account.
+  const next = await startGame(me)
+  const carl = await guest(browser)
+  await carl.goto(next)
+  await expect(status(carl)).toHaveText("Black's turn")
+  await expect(player(carl, 'black')).toContainText('Ana_9')
 })

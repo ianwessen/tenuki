@@ -111,6 +111,14 @@
       {status}
     </p>
     <p class="text-sm text-stone-600" data-testid="seat">You are {names[seat]}</p>
+    <!-- An empty seat has no name yet. -->
+    <div class="flex gap-6 text-sm text-stone-600">
+      {#each ['black', 'white'] as const as color (color)}
+        <p data-testid="player-{color}">
+          {names[color]}{view.players[color] ? `: ${view.players[color]}` : ''}
+        </p>
+      {/each}
+    </div>
     <div class="flex gap-6 text-sm text-stone-600">
       <p data-testid="captures-black">Black has captured {view.captures.black}</p>
       <p data-testid="captures-white">White has captured {view.captures.white}</p>
