@@ -307,3 +307,10 @@ Found while building step 5, from the library's own code (better-auth 1.7.30):
   refusal for too many requests shows a different message). A link that is used, expired, missing its
   token or carrying an error shows one message and the form for a new reset email. The "signs out every
   browser" test fails if the server stops revoking sessions on a reset.
+- **Step 9, slice 4 (limits, nothing given away, other sites).** No new web code: the earlier slices already
+  show the server's "too many attempts" answer, and the forgot form already says the same thing whatever
+  the server answered. The tests were checked by breaking things: the limiter off, the web's wording, and
+  another site's origin allowed. The first attempt at the other-site test used a fake page in the browser,
+  and it passed even with the other site allowed, because Chromium blocks a page that is not local from
+  calling `localhost` whatever our server says. So that test sends the request with the other site's
+  `Origin` header and checks that the server answers 403 and sets no cookie.
